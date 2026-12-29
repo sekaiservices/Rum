@@ -8,7 +8,7 @@ Pycord.
 
 ## Before you start
 
-- **Questions:** use [Discussions](https://github.com/breedservices/Rum/discussions) when
+- **Questions:** use [Discussions](https://github.com/sekaiservices/Rum/discussions) when
   possible.
 - **Bugs:** search existing issues first. Include a short summary, reproduction steps (small code
   sample, never include a token), expected vs actual behavior (full traceback if any), and your

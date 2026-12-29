@@ -54,8 +54,8 @@ voice = [
 ]
 
 [project.urls]
-Source = "https://github.com/breedservices/Rum"
-Issues = "https://github.com/breedservices/Rum/issues"
+Source = "https://github.com/sekaiservices/Rum"
+Issues = "https://github.com/sekaiservices/Rum/issues"
 Upstream = "https://github.com/Pycord-Development/pycord"
 
 [tool.hatch.build.targets.wheel]

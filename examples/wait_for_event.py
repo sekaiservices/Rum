@@ -51,7 +51,7 @@ async def on_ready():
 
 
 # For more examples regarding slash commands, checkout:
-# https://github.com/breedservices/Rum/tree/master/examples/app_commands
+# https://github.com/sekaiservices/Rum/tree/master/examples/app_commands
 
 
 @bot.slash_command(name="guess", description="Guess a number between 1 and 10!")

@@ -211,3 +211,4 @@ benchmark/results.json
 
 # Rust build output
 rum/target/
+/website

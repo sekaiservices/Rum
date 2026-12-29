@@ -119,7 +119,7 @@ class RoleTags:
 
     Role tags are a fairly complex topic, since it's usually hard to determine which role tag combination represents which role type.
     In order to make your life easier, rum provides a :attr:`RoleTags.type` attribute that attempts to determine the role type based on the role tags. Its value is not provided by Discord but is rather computed based on the role tags.
-    If you find an issue, please report it on `GitHub <https://github.com/breedservices/Rum/issues/new?template=bug_report.yml>`_.
+    If you find an issue, please report it on `GitHub <https://github.com/sekaiservices/Rum/issues/new?template=bug_report.yml>`_.
     Read `this <https://lulalaby.notion.site/special-roles-role-tags>`_ if you need detailed information about how role tags work.
 
     .. versionadded:: 1.6
@@ -178,7 +178,7 @@ class RoleTags:
 
         Role tags are a fairly complex topic, since it's usually hard to determine which role tag combination represents which role type.
         In order to make your life easier, rum provides a :attr:`RoleTags.type` attribute that attempts to determine the role type based on the role tags. Its value is not provided by Discord but is rather computed based on the role tags.
-        If you find an issue, please report it on `GitHub <https://github.com/breedservices/Rum/issues/new?template=bug_report.yml>`_.
+        If you find an issue, please report it on `GitHub <https://github.com/sekaiservices/Rum/issues/new?template=bug_report.yml>`_.
         Read `this <https://lulalaby.notion.site/special-roles-role-tags>`_ if you need detailed information about how role tags work.
         """
         # Bot role

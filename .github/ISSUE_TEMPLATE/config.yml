@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Ask a question
     about: Ask questions and discuss with other users of the library.
-    url: https://github.com/breedservices/Rum/discussions
+    url: https://github.com/sekaiservices/Rum/discussions
   - name: Pycord community server
     about: >
       rum is a fork of Pycord and does not run a server of its own yet. The

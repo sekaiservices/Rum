@@ -68,7 +68,7 @@
 
               meta = {
                 description = "rum - a Discord API wrapper for Python, forked from Pycord";
-                homepage = "https://github.com/breedservices/Rum";
+                homepage = "https://github.com/sekaiservices/Rum";
                 license = lib.licenses.mit;
                 platforms = lib.platforms.unix;
               };

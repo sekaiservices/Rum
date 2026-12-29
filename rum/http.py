@@ -395,7 +395,7 @@ class HTTPClient:
         self._timeout = timeout
         self._ban_guard = BanGuard()
 
-        user_agent = "DiscordBot (https://github.com/breedservices/Rum, {0}) Python/{1[0]}.{1[1]} h11/{2}"
+        user_agent = "DiscordBot (https://github.com/sekaiservices/Rum, {0}) Python/{1[0]}.{1[1]} h11/{2}"
         self.user_agent: str = user_agent.format(
             __version__, sys.version_info, _h11_version()
         )

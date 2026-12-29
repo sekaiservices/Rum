@@ -141,9 +141,9 @@ These changes are available on the `master` branch, but have not yet been releas
   packaging files (`setup.py`, `MANIFEST.in`, `requirements/*.txt`) replaced by the
   Hatchling configuration.
 
-[unreleased]: https://github.com/breedservices/Rum/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/breedservices/Rum/releases/tag/v0.3.0
-[0.2.5]: https://github.com/breedservices/Rum/releases/tag/v0.2.5
-[0.2.4]: https://github.com/breedservices/Rum/releases/tag/v0.2.4
-[0.2.1]: https://github.com/breedservices/Rum/releases/tag/v0.2.1
-[0.2.0]: https://github.com/breedservices/Rum/releases/tag/v0.2.0
+[unreleased]: https://github.com/sekaiservices/Rum/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/sekaiservices/Rum/releases/tag/v0.3.0
+[0.2.5]: https://github.com/sekaiservices/Rum/releases/tag/v0.2.5
+[0.2.4]: https://github.com/sekaiservices/Rum/releases/tag/v0.2.4
+[0.2.1]: https://github.com/sekaiservices/Rum/releases/tag/v0.2.1
+[0.2.0]: https://github.com/sekaiservices/Rum/releases/tag/v0.2.0

@@ -72,7 +72,7 @@ def send_webhook(webhook_url: str, content: str) -> None:
         data=data,
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "rum-release-bot/1.0 (+https://github.com/breedservices/Rum)",
+            "User-Agent": "rum-release-bot/1.0 (+https://github.com/sekaiservices/Rum)",
             "Accept": "*/*",
         },
         method="POST",

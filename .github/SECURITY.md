@@ -11,7 +11,7 @@ rum is not released on PyPI yet. Install it from the repository, and always run
 the latest `master` revision:
 
 ```sh
-uv pip install "rum @ git+https://github.com/breedservices/Rum.git"
+uv pip install "rum @ git+https://github.com/sekaiservices/Rum.git"
 ```
 
 ## Reporting a Vulnerability
@@ -19,7 +19,7 @@ uv pip install "rum @ git+https://github.com/breedservices/Rum.git"
 Please report vulnerabilities privately, through GitHub's private vulnerability
 reporting for this repository:
 
-- <https://github.com/breedservices/Rum/security/advisories/new>
+- <https://github.com/sekaiservices/Rum/security/advisories/new>
 
 Do not open a public issue for a vulnerability. You should get a response within
 a few days, and a fix will be released as soon as it is ready.

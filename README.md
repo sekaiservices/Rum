@@ -1,7 +1,7 @@
 <!-- readme-metadata
 description: rum - a Discord API wrapper for Python, forked from Pycord
 keywords: discord, discord-bot, python, async, pycord, rum, bot, api-wrapper
-homepage: https://github.com/breedservices/Rum
+homepage: https://github.com/sekaiservices/Rum
 -->
 
 # rum
@@ -47,11 +47,11 @@ rum is not published on PyPI. Install it directly from the repository URL:
 
 ```sh
 # pip
-pip install git+https://github.com/breedservices/Rum.git
+pip install git+https://github.com/sekaiservices/Rum.git
 
 # or with extras
-pip install "rum[voice] @ git+https://github.com/breedservices/Rum.git"
-pip install "rum[music] @ git+https://github.com/breedservices/Rum.git"
+pip install "rum[voice] @ git+https://github.com/sekaiservices/Rum.git"
+pip install "rum[music] @ git+https://github.com/sekaiservices/Rum.git"
 ```
 
 Python 3.11+ is required.
