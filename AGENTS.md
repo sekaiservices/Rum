@@ -4,10 +4,11 @@
 
 Every update must be documented in the text docs and on the docs website.
 
-The website (`website/`) reads the same Markdown files from `docs/` that GitHub
-renders. You update the text docs once and the website updates from them. Do
-not add content only to the website, and do not add content only to
-`CHANGELOG.md`.
+The website lives in a separate repo: `https://github.com/phaseworld-creator/sekai-rum-docs`.
+It has its own copy of `docs/` in its root `docs/` folder. Every update to
+`docs/` in this repo must also be copied and pushed to that repo, so both the
+GitHub text docs and the website show the change. Do not add content only to
+the website, and do not add content only to `CHANGELOG.md`.
 
 For every code or behavior change:
 
@@ -22,12 +23,13 @@ For every code or behavior change:
    uv run --with pypandoc-binary python docs/generate_reference.py
    ```
 4. If you add or rename a top-level guide or extension, update the sidebar in
-   `website/astro.config.mjs`.
-5. Check that the website still builds:
+   `astro.config.mjs` in the `sekai-rum-docs` repo.
+5. Copy the changed `docs/` files to the `sekai-rum-docs` repo and push them.
+6. Check that the website still builds in `sekai-rum-docs`:
    ```sh
-   cd website && npm run build
+   npm run build
    ```
-6. Keep `README.md` and the docs text in sync when install steps, commands, or
+7. Keep `README.md` and the docs text in sync when install steps, commands, or
    feature lists change.
 
 Treat a missing docs update as an unfinished change.
