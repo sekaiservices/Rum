@@ -31,3 +31,10 @@ For every code or behavior change:
    feature lists change.
 
 Treat a missing docs update as an unfinished change.
+
+## Commit and GitHub attribution
+
+Do not add yourself as a co-author on commits or on GitHub. Do not add a
+`Co-Authored-By` line, a `Generated with ...` footer, or any other AI
+attribution to commit messages, pull requests, issues, or comments. Commit as
+the repository author only.
