@@ -1,0 +1,159 @@
+"""
+The MIT License (MIT)
+
+Copyright (c) 2015-2021 Rapptz
+Copyright (c) 2021-2026 Pycord Development
+Copyright (c) 2026-present The rum team
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+"""
+
+# Set the BOT_TOKEN environment variable before running this example:
+#     export BOT_TOKEN=your-token
+# It can also be set in the .env file in the repository root.
+#
+# converters.py
+# This example requires the 'members' privileged intent to use the Member converter,
+# and the 'message_content' privileged intent for prefixed commands.
+
+
+import os
+
+import rum
+from rum.ext import commands
+
+intents = rum.Intents.default()
+intents.members = True
+intents.message_content = True
+
+bot = commands.Bot(command_prefix=commands.when_mentioned_or("!"), intents=intents)
+
+
+@bot.command()
+async def userinfo(ctx: commands.Context, user: rum.User):
+    # In the command signature above, you can see that the `user`
+    # parameter is type hinted to `rum.User`. This means that
+    # during command invocation we will attempt to convert
+    # the value passed as `user` to a `rum.User` instance.
+    # The documentation notes what can be converted and, in the case of `rum.User`,
+    # you pass an ID, mention or username (discriminator optional)
+    # E.g. 90339695967350784, @Desch or Desch#3091
+
+    # NOTE: Type hinting acts as a converter within the `commands` framework only.
+    # In standard Python, it is used for documentation and IDE assistance purposes.
+
+    # If the conversion is successful, we will have a `rum.User`
+    # instance and can do the following:
+    user_id = user.id
+    username = user.name
+    avatar = user.display_avatar.url
+    await ctx.send(f"User found: {user_id} -- {username}\n{avatar}")
+
+
+@userinfo.error
+async def userinfo_error(ctx: commands.Context, error: commands.CommandError):
+    # If the conversion above fails for any reason, it will raise
+    # `commands.BadArgument`, which we handle this in this error handler:
+    if isinstance(error, commands.BadArgument):
+        return await ctx.send("Couldn't find that user.")
+
+
+# Custom Converter here
+class ChannelOrMemberConverter(commands.Converter):
+    async def convert(self, ctx: commands.Context, argument: str):
+        # In this example we have made a custom converter.
+        # This checks if an input is convertible to a
+        # `rum.Member` or `rum.TextChannel` instance from the
+        # input the user has given us using the pre-existing converters
+        # that the library provides.
+
+        member_converter = commands.MemberConverter()
+        try:
+            # Try and convert to a Member instance.
+            # If this fails, then an exception is raised.
+            # Otherwise, we just return the converted member value.
+            member = await member_converter.convert(ctx, argument)
+        except commands.MemberNotFound:
+            pass
+        else:
+            return member
+
+        # Do the same for TextChannel...
+        textchannel_converter = commands.TextChannelConverter()
+        try:
+            channel = await textchannel_converter.convert(ctx, argument)
+        except commands.ChannelNotFound:
+            pass
+        else:
+            return channel
+
+        # If the value could not be converted we can raise an error
+        # so our error handlers can deal with it in one place.
+        # The error has to be CommandError derived, so BadArgument works fine here.
+        raise commands.BadArgument(
+            f'No Member or TextChannel could be converted from "{argument}"'
+        )
+
+
+@bot.command()
+async def notify(ctx: commands.Context, target: ChannelOrMemberConverter):
+    # This command signature utilises the custom converter written above.
+    # What will happen during command invocation is that the `target` above will be passed to
+    # the `argument` parameter of the `ChannelOrMemberConverter.convert` method and
+    # the conversion will go through the process defined there.
+
+    await target.send(f"Hello, {target.name}!")
+
+
+@bot.command()
+async def ignore(ctx: commands.Context, target: rum.Member | rum.TextChannel):
+    # This command signature utilises the `typing.Union` typehint.
+    # The `commands` framework attempts a conversion of each type in this Union *in order*.
+    # So, it will attempt to convert whatever is passed to `target` to a `rum.Member` instance.
+    # If that fails, it will attempt to convert it to a `rum.TextChannel` instance.
+    # See: https://docs.pycord.dev/en/master/ext/commands/commands.html#typing-union
+    # NOTE: If a Union typehint converter fails it will raise `commands.BadUnionArgument`
+    # instead of `commands.BadArgument`.
+
+    # To check the resulting type, `isinstance` is used
+    if isinstance(target, rum.Member):
+        await ctx.send(
+            f"Member found: {target.mention}, adding them to the ignore list."
+        )
+    elif isinstance(
+        target, rum.TextChannel
+    ):  # This could be an `else` but for completeness' sake.
+        await ctx.send(
+            f"Channel found: {target.mention}, adding it to the ignore list."
+        )
+
+
+# Built-in type converters.
+@bot.command()
+async def multiply(ctx: commands.Context, number: int, maybe: bool):
+    # We want an `int` and a `bool` parameter here.
+    # `bool` is a slightly special case, as shown here:
+    # See: https://docs.pycord.dev/en/master/ext/commands/commands.html#bool
+
+    if maybe:
+        return await ctx.send(str(number * 2))
+    await ctx.send(str(number * 5))
+
+
+bot.run(os.environ.get("BOT_TOKEN", "TOKEN"))

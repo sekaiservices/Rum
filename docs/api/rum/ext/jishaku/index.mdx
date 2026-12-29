@@ -1,0 +1,37 @@
+# `rum.ext.jishaku`
+
+#### rum.ext.jishaku
+
+Jishaku-style debug commands built into rum.
+
+Load the extension on a `rum.ext.commands.Bot`, then use the `jishaku` (alias `jsk`) command group:
+
+``` python3
+bot.load_extension("rum.ext.jishaku")
+```
+
+Every command is restricted to the bot owner and any custom user IDs in `bot.jishaku_allowed_ids`.
+
+## Functions
+
+### `setup()`
+
+```python
+setup(bot) -> None
+```
+
+Load the Jishaku cog on `bot`.
+
+Set `bot.jishaku_allowed_ids` to an iterable of user IDs to let those users run the commands too.
+
+### `teardown()`
+
+```python
+teardown(bot) -> None
+```
+
+Remove the Jishaku cog from `bot`.
+
+## Modules
+
+- [`rum.ext.jishaku.core`](core.mdx)

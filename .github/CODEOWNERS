@@ -1,0 +1,13 @@
+# The teams below still point at the upstream Pycord organisation. Replace them
+# with the rum team's handles, or delete the lines, once the teams exist in the
+# breedservices organisation.
+
+# * @breedservices/library-maintainers @breedservices/library-contributors
+
+# /rum/ @breedservices/maintain-discord-api
+
+# /tests/ @breedservices/maintain-tests
+# /rum/ext/testing/ @breedservices/maintain-tests
+# /rum/ext/bridge/ @breedservices/maintain-ext-bridge
+# /.github/ @breedservices/maintainers
+# /CHANGELOG.md @breedservices/maintain-changelog

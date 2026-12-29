@@ -1,0 +1,34 @@
+/* Styles for GitHub-style callouts converted by the remark plugin. */
+blockquote.github-alert {
+  border-inline-start: 0.25rem solid var(--sl-color-accent);
+  border-radius: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+
+blockquote.github-alert-note {
+  border-inline-start-color: #3b82f6;
+}
+
+blockquote.github-alert-tip {
+  border-inline-start-color: #22c55e;
+}
+
+blockquote.github-alert-important {
+  border-inline-start-color: #a855f7;
+}
+
+blockquote.github-alert-warning {
+  border-inline-start-color: #f59e0b;
+}
+
+blockquote.github-alert-caution {
+  border-inline-start-color: #ef4444;
+}
+
+/* Make wide API tables usable on small screens. */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}

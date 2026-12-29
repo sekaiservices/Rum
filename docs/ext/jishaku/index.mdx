@@ -1,0 +1,83 @@
+# rum.ext.jishaku
+
+`rum.ext.jishaku` is a built-in set of Jishaku-style debug commands. All commands
+are restricted to the bot owner.
+
+## Setup
+
+Load the extension on your bot:
+
+```python
+import rum
+from rum.ext import commands
+
+intents = rum.Intents.default()
+intents.message_content = True
+
+bot = commands.Bot(command_prefix="!", intents=intents, owner_ids={123456789})
+bot.load_extension("rum.ext.jishaku")
+
+bot.run("TOKEN")
+```
+
+## Custom user IDs
+
+By default only the bot owners can use the commands. To let other users use
+them too, add their user IDs to `bot.jishaku_allowed_ids` before or after you
+load the extension:
+
+```python
+bot.jishaku_allowed_ids = {234567890, 345678901}
+bot.load_extension("rum.ext.jishaku")
+```
+
+You can also pass IDs to the cog directly, or change them at runtime:
+
+```python
+from rum.ext.jishaku import Jishaku
+
+cog = Jishaku(bot, allowed_ids={234567890})
+bot.add_cog(cog)
+
+cog.add_allowed_id(345678901)     # allow another user
+cog.remove_allowed_id(234567890)  # stop allowing a user
+```
+
+## Commands
+
+The commands live under the `jishaku` group with the alias `jsk`.
+
+| Command | What it does |
+| --- | --- |
+| `jsk` | Show the list of subcommands |
+| `jsk py <code>` | Run Python code and show the output. Aliases: `python`, `eval` |
+| `jsk py_inspect <expression>` | Show the type, value, signature and source of an object. Alias: `inspect` |
+| `jsk shell <command>` | Run a shell command. Aliases: `sh`, `bash` |
+| `jsk load <extension> [...]` | Load extensions |
+| `jsk unload <extension> [...]` | Unload extensions |
+| `jsk reload <extension> [...]` | Reload extensions |
+| `jsk extensions` | List the loaded extensions. Alias: `ext` |
+| `jsk debug` | Show versions, uptime, latency, guild count and memory |
+| `jsk latency` | Show the gateway latency and the round-trip time. Alias: `ping` |
+| `jsk tasks` | List the running asyncio tasks |
+| `jsk cat <name>` | Show the source of a command, cog, or file |
+| `jsk shutdown` | Log the bot out and stop it. Aliases: `logout`, `close` |
+
+`jsk py` accepts a surrounding markdown code block, top-level `await`, and
+has `bot`, `ctx`, `discord`, `rum` and `commands` ready to use:
+
+```python
+@bot.command()
+async def ping(ctx):
+    pass
+
+# !jsk py await ctx.send("hi")
+# !jsk py
+# ```
+# print(len(bot.guilds))
+# ```
+```
+
+## API reference
+
+- [rum.ext.jishaku API](../../api/rum/ext/jishaku/core.mdx)
