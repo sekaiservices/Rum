@@ -1,0 +1,224 @@
+# Slash commands and application commands
+
+This guide covers the full application command API: options, choices,
+autocomplete, groups, checks, cooldowns and responses. For the very first
+example, see the [quickstart](quickstart.mdx).
+
+## Setup
+
+Application commands need `rum.Bot` or `commands.Bot` (which adds prefix
+commands too).
+
+```python3
+import os
+
+import rum
+from rum.ext import commands
+
+intents = rum.Intents.default()
+intents.message_content = True  # only needed for prefix commands
+
+# debug_guilds registers commands in these guilds instantly.
+# Remove it for global commands, which can take up to an hour to appear.
+bot = commands.Bot(
+    command_prefix="!",
+    intents=intents,
+    debug_guilds=[123456789012345678],
+)
+```
+
+You can also set `guild_ids` on one command:
+
+```python3
+@bot.slash_command(guild_ids=[123456789012345678])
+async def hello(ctx: rum.ApplicationContext):
+    await ctx.respond("Hello!")
+```
+
+## Options and types
+
+Parameter names and type hints become options. Supported types include `str`,
+`int`, `float`, `bool`, `rum.Member`, `rum.User`, `rum.Role`, `rum.TextChannel`,
+`rum.VoiceChannel`, `rum.Attachment` and `enum.Enum`.
+
+```python3
+@bot.slash_command(description="Add two numbers")
+async def add(ctx: rum.ApplicationContext, left: int, right: int):
+    await ctx.respond(f"{left + right}")
+```
+
+Use the `@option` decorator for descriptions, choices, ranges and optional
+values:
+
+```python3
+from rum import option
+
+@bot.slash_command()
+@option("name", description="Your name")
+@option(
+    "pokemon",
+    description="Pick a starter",
+    choices=["Bulbasaur", "Squirtle", "Charmander"],
+)
+@option("age", description="Your age", min_value=1, max_value=99, default=18)
+async def profile(
+    ctx: rum.ApplicationContext,
+    name: str,
+    pokemon: str,
+    age: int = 18,
+):
+    await ctx.respond(f"{name} picked {pokemon} at age {age}.")
+```
+
+If an `enum.Enum` has 25 or fewer values, choices are filled automatically.
+
+## Autocomplete
+
+Large lists use autocomplete instead of fixed choices. Write an async function
+that receives `rum.AutocompleteContext` and pass it to `@option`.
+
+```python3
+COLORS = ["red", "orange", "yellow", "green", "blue", "purple"]
+
+
+async def color_autocomplete(ctx: rum.AutocompleteContext):
+    return [color for color in COLORS if ctx.value.lower() in color]
+
+
+@bot.slash_command()
+@option("color", description="Pick a color", autocomplete=color_autocomplete)
+async def paint(ctx: rum.ApplicationContext, color: str):
+    await ctx.respond(f"You picked {color}.")
+```
+
+For a plain list, `rum.utils.basic_autocomplete` does the filtering for you:
+
+```python3
+@option(
+    "color",
+    description="Pick a color",
+    autocomplete=rum.utils.basic_autocomplete(COLORS),
+)
+```
+
+Return at most 25 items. For dynamic lists, return `rum.OptionChoice(name=...)`
+entries.
+
+## Groups and subcommands
+
+```python3
+math = bot.create_group("math", "Commands about math")
+
+
+@math.command()
+async def multiply(ctx: rum.ApplicationContext, a: int, b: int):
+    await ctx.respond(f"{a * b}")
+
+
+bot.add_application_command(math)
+```
+
+Inside a cog, use `rum.SlashCommandGroup` as a class attribute and
+`group.create_subgroup(...)` for nested groups. Commands added to the group
+become subcommands.
+
+## Context menus
+
+```python3
+@bot.user_command()
+async def mention(ctx: rum.ApplicationContext, member: rum.Member):
+    await ctx.respond(f"{ctx.author.name} mentioned {member.mention}!")
+
+
+@bot.message_command(name="Show ID")
+async def show_id(ctx: rum.ApplicationContext, message: rum.Message):
+    await ctx.respond(f"Message ID: {message.id}")
+```
+
+## Responding, deferring and followups
+
+Every interaction needs one response within 3 seconds.
+
+- `await ctx.respond(...)` sends the first reply.
+- `await ctx.defer()` shows a "thinking" state when work takes longer than 3
+  seconds. Then send the real reply with `await ctx.send_followup(...)`.
+- `await ctx.send_followup(...)` works after the first reply.
+- `await ctx.edit(...)` edits the original response.
+- `ephemeral=True` makes a reply visible only to the caller.
+
+```python3
+@bot.slash_command()
+async def slow(ctx: rum.ApplicationContext):
+    await ctx.defer(ephemeral=True)
+    await asyncio.sleep(5)
+    await ctx.send_followup("Done after waiting.")
+```
+
+## Permissions and checks
+
+Hide a command from members without permissions with `default_permissions`:
+
+```python3
+@bot.slash_command()
+@rum.default_permissions(manage_messages=True)
+async def purge(ctx: rum.ApplicationContext, count: int):
+    ...
+```
+
+Enforce checks at runtime with `commands` checks:
+
+```python3
+@bot.slash_command()
+@commands.has_permissions(ban_members=True)
+@commands.guild_only()
+async def ban(ctx: rum.ApplicationContext, member: rum.Member):
+    ...
+
+
+@bot.slash_command()
+@commands.is_owner()
+async def reload(ctx: rum.ApplicationContext):
+    ...
+```
+
+Other checks: `commands.has_role("Moderator")`,
+`commands.has_any_role(...)`, `commands.dm_only()`, and custom
+`commands.check(predicate)`.
+
+## Cooldowns
+
+```python3
+@bot.slash_command()
+@commands.cooldown(1, 5, commands.BucketType.user)
+async def daily(ctx: rum.ApplicationContext):
+    await ctx.respond("You claimed your daily reward.")
+```
+
+`commands.dynamic_cooldown` computes the cooldown per invocation, for example
+to skip cooldowns for boosters.
+
+## Error handling
+
+Register one listener for all slash command errors:
+
+```python3
+@bot.event
+async def on_application_command_error(
+    ctx: rum.ApplicationContext, error: rum.DiscordException
+):
+    if isinstance(error, commands.CommandOnCooldown):
+        await ctx.respond("That command is on cooldown. Try again soon.")
+    elif isinstance(error, commands.MissingPermissions):
+        await ctx.respond("You do not have permission to do that.")
+    else:
+        raise error
+```
+
+Use `raise error` for unknown errors so rum logs them.
+
+## Related pages
+
+- [Building a full bot](building_a_bot.mdx) — complete multi-file bot
+- [Events](events.mdx) — listeners and background loops
+- [Components, views and modals](components.mdx)
+- [rum.ext.commands](ext/commands/index.mdx)

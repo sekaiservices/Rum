@@ -1,0 +1,149 @@
+# Events and listeners
+
+Events are how your bot reacts to Discord. This guide covers event handlers,
+cog listeners, `wait_for`, background loops and error events.
+
+## Event handlers
+
+Use `@bot.event` in a simple bot, or subclass `Client` and write methods named
+`on_<event>`.
+
+```python3
+import rum
+
+client = rum.Client(intents=rum.Intents.default())
+
+
+@client.event
+async def on_ready():
+    print(f"Logged in as {client.user}")
+
+
+@client.event
+async def on_member_join(member: rum.Member):
+    if member.guild.system_channel:
+        await member.guild.system_channel.send(f"Welcome {member.mention}!")
+```
+
+`on_ready` can fire more than once when the bot reconnects. Do not put startup
+logic there unless it is safe to run again. Prefer `await bot.wait_until_ready()`
+inside tasks.
+
+## Listeners in cogs
+
+Inside a cog, mark every listener with `@commands.Cog.listener()`.
+
+```python3
+from rum.ext import commands
+
+
+class Welcome(commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+
+    @commands.Cog.listener()
+    async def on_member_remove(self, member: rum.Member):
+        channel = self.bot.get_channel(123456789012345678)
+        if channel:
+            await channel.send(f"{member} left the server.")
+```
+
+## Common events
+
+- `on_message` / `on_message_edit` / `on_message_delete`
+- `on_member_join` / `on_member_remove` / `on_member_update`
+- `on_guild_join` / `on_guild_remove`
+- `on_voice_state_update`
+- `on_interaction`
+- `on_command_error` / `on_application_command_error`
+- `on_ready` / `on_disconnect` / `on_resumed`
+
+Message content events need the privileged `Intents.message_content` intent.
+Member events need `Intents.members`. Enable them in the Discord Developer
+Portal too. See [intents](intents.mdx).
+
+## Waiting for one event
+
+`bot.wait_for` waits for the next matching event and returns its arguments.
+
+```python3
+import builtins
+
+
+@bot.slash_command()
+async def guess(ctx: rum.ApplicationContext):
+    await ctx.respond("Type a number from 1 to 10.")
+
+    def check(message: rum.Message):
+        return (
+            message.author == ctx.author
+            and message.channel == ctx.channel
+            and message.content.isdigit()
+        )
+
+    try:
+        message = await bot.wait_for("message", check=check, timeout=30.0)
+    except builtins.TimeoutError:
+        await ctx.send_followup("Time is up.")
+    else:
+        await ctx.send_followup(f"You typed {message.content}.")
+```
+
+Use `timeout=None` to wait forever, and check `message.author` and
+`message.channel` so another user cannot answer for the caller.
+
+## Background loops
+
+Use `rum.ext.tasks` instead of `asyncio.create_task` loops. It handles
+reconnects, cancellation and waiting for ready.
+
+```python3
+from rum.ext import commands, tasks
+
+
+class Status(commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+        self.status_loop.start()
+
+    def cog_unload(self):
+        self.status_loop.cancel()
+
+    @tasks.loop(minutes=5)
+    async def status_loop(self):
+        await self.bot.change_presence(
+            activity=rum.Game(name=f"in {len(self.bot.guilds)} servers")
+        )
+
+    @status_loop.before_loop
+    async def before_status(self):
+        await self.bot.wait_until_ready()
+```
+
+See [rum.ext.tasks](ext/tasks/index.mdx) for error handling and cleanup.
+
+## Error events
+
+```python3
+@bot.event
+async def on_command_error(ctx: commands.Context, error: commands.CommandError):
+    if isinstance(error, commands.CommandNotFound):
+        return
+    if isinstance(error, commands.MissingRequiredArgument):
+        await ctx.send(f"Missing argument: {error.param.name}")
+    elif isinstance(error, commands.CommandOnCooldown):
+        await ctx.send(f"Try again in {error.retry_after:.1f}s.")
+    else:
+        raise error
+```
+
+Slash command errors use `on_application_command_error`; see
+[slash commands](slash_commands.mdx). Unknown errors should be re-raised so
+the logger prints the traceback.
+
+## Related pages
+
+- [Building a full bot](building_a_bot.mdx)
+- [Slash commands](slash_commands.mdx)
+- [Intents](intents.mdx)
+- [Logging](logging.mdx)

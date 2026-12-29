@@ -1,0 +1,156 @@
+# Deploying your bot
+
+A bot must run all the time to stay online. This guide covers secrets, logging,
+process managers and command syncing.
+
+## Keep the token secret
+
+Never paste the bot token into code or commit it. Read it from an environment
+variable:
+
+```python3
+import os
+
+import rum
+
+bot = rum.Bot(intents=rum.Intents.default())
+bot.run(os.environ["BOT_TOKEN"])
+```
+
+For local development, use a `.env` file and load it with python-dotenv, or set
+the variable in your shell:
+
+```shell
+export BOT_TOKEN="your-token"
+python3 main.py
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:BOT_TOKEN="your-token"
+python3 main.py
+```
+
+Add `.env` to `.gitignore`. If a token leaks, reset it in the Discord
+Developer Portal.
+
+## Logging
+
+Set up logging before starting the bot:
+
+```python3
+import logging
+
+import rum
+
+rum.utils.setup_logging(level=logging.INFO)
+```
+
+For files and rotating logs, see [logging](logging.mdx).
+
+## Command syncing
+
+Commands with `debug_guilds` or `guild_ids` sync to those guilds right away.
+Global commands sync during connect and can take up to an hour to appear.
+
+To sync by hand, call `sync_commands` once after login:
+
+```python3
+@bot.event
+async def on_ready():
+    await bot.sync_commands()
+```
+
+After removing a guild command, pass `commands=[]` and `guild_ids=[id]` to
+clear it from Discord.
+
+## Run with systemd (Linux)
+
+Create `/etc/systemd/system/mybot.service`:
+
+```ini
+[Unit]
+Description=My rum bot
+After=network.target
+
+[Service]
+WorkingDirectory=/home/user/mybot
+EnvironmentFile=/home/user/mybot/.env
+ExecStart=/home/user/mybot/.venv/bin/python main.py
+Restart=always
+RestartSec=5
+User=user
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then start and enable it:
+
+```shell
+sudo systemctl daemon-reload
+sudo systemctl enable --now mybot
+journalctl -u mybot -f
+```
+
+## Run with Docker
+
+```dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+COPY . .
+RUN pip install --no-cache-dir "git+https://github.com/sekaiservices/Rum.git"
+CMD ["python", "main.py"]
+```
+
+```shell
+docker build -t mybot .
+docker run -d --name mybot --restart unless-stopped --env-file .env mybot
+docker logs -f mybot
+```
+
+Voice bots need extra system libraries. Install them in the image, as shown in
+[installing](installing.mdx).
+
+## Large bots and sharding
+
+When a bot reaches about 2,500 guilds, Discord requires sharding. Start with
+`AutoShardedClient` or `AutoShardedBot`:
+
+```python3
+import rum
+
+bot = rum.AutoShardedBot(intents=rum.Intents.default())
+```
+
+The library asks Discord for the shard count and starts shards in batches. See
+[quickstart](quickstart.mdx) for the basics.
+
+## Debug commands in production
+
+The built-in `rum.ext.jishaku` extension can run Python, shell commands and
+reload extensions. Only load it when you need it, and limit access:
+
+```python3
+bot.jishaku_allowed_ids = {123456789012345678}
+bot.load_extension("rum.ext.jishaku")
+```
+
+See [jishaku](ext/jishaku/index.mdx) for all commands and safety notes.
+
+## Pre-flight checklist
+
+- Token comes from an environment variable.
+- Intents match the events you use, and are enabled in the Developer Portal.
+- Errors are logged and not swallowed.
+- Commands sync on startup.
+- The process restarts automatically after a crash or reboot.
+- Backups exist for any database or JSON storage.
+
+## Related pages
+
+- [Building a full bot](building_a_bot.mdx)
+- [Logging](logging.mdx)
+- [Jishaku debug extension](ext/jishaku/index.mdx)

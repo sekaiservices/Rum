@@ -1,0 +1,324 @@
+# Build a full bot
+
+This tutorial builds a complete bot with slash commands, prefix commands, cogs,
+a database, background tasks, error handling and a persistent button view.
+Each file is short and you can run it right away.
+
+## What you will build
+
+A bot with three features:
+
+- General commands: `/ping` and `!hello`.
+- Moderation: `/purge` with a permission check.
+- Reminders: `/remind` saves a reminder in SQLite and a background loop sends it
+  when the time comes.
+
+## Project layout
+
+```
+mybot/
+  main.py
+  config.py
+  cogs/
+    __init__.py
+    general.py
+    moderation.py
+    reminders.py
+  requirements.txt
+  .env
+```
+
+Put an empty `cogs/__init__.py` in the folder so Python treats it as a package.
+
+## Step 1: Install and configure
+
+Install rum in a virtual environment:
+
+```shell
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -U "git+https://github.com/sekaiservices/Rum.git"
+```
+
+Create `.env` and never commit it:
+
+```
+BOT_TOKEN=your-token-here
+```
+
+## Step 2: The main file
+
+`main.py` creates the bot, loads the cogs and handles errors.
+
+```python3
+import logging
+import os
+
+import rum
+from rum.ext import commands
+
+rum.utils.setup_logging(level=logging.INFO)
+
+intents = rum.Intents.default()
+intents.message_content = True  # for prefix commands
+intents.members = True  # only if you use member events
+
+# Replace this with your test server ID.
+# Remove debug_guilds for global commands; they can take up to an hour to show.
+bot = commands.Bot(
+    command_prefix=commands.when_mentioned_or("!"),
+    intents=intents,
+    debug_guilds=[123456789012345678],
+)
+
+
+@bot.event
+async def on_ready():
+    print(f"Logged in as {bot.user}")
+
+
+@bot.event
+async def on_application_command_error(
+    ctx: rum.ApplicationContext, error: rum.DiscordException
+):
+    if isinstance(error, commands.MissingPermissions):
+        await ctx.respond(
+            "You do not have permission to use this command.", ephemeral=True
+        )
+    elif isinstance(error, commands.CommandOnCooldown):
+        await ctx.respond(
+            f"Slow down. Try again in {error.retry_after:.1f} seconds.",
+            ephemeral=True,
+        )
+    else:
+        raise error
+
+
+for extension in ("cogs.general", "cogs.moderation", "cogs.reminders"):
+    bot.load_extension(extension)
+
+bot.run(os.environ["BOT_TOKEN"])
+```
+
+`load_extension` imports the file and calls its `setup(bot)` function. See
+[extensions](ext/commands/extensions.mdx) for hot reloading.
+
+## Step 3: General cog
+
+`cogs/general.py` has one slash command and one prefix command.
+
+```python3
+import rum
+from rum.ext import commands
+
+
+class General(commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+
+    @commands.slash_command(description="Check bot latency")
+    async def ping(self, ctx: rum.ApplicationContext):
+        await ctx.respond(f"Pong! {round(self.bot.latency * 1000)} ms")
+
+    @commands.command()
+    async def hello(self, ctx: commands.Context):
+        await ctx.send(f"Hello {ctx.author.display_name}!")
+
+
+def setup(bot: commands.Bot):
+    bot.add_cog(General(bot))
+```
+
+## Step 4: Moderation cog
+
+`cogs/moderation.py` uses checks and a cooldown.
+
+```python3
+import rum
+from rum.ext import commands
+
+
+class Moderation(commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+
+    @commands.slash_command(description="Delete recent messages")
+    @commands.has_permissions(manage_messages=True)
+    @commands.guild_only()
+    @commands.cooldown(1, 5, commands.BucketType.user)
+    async def purge(self, ctx: rum.ApplicationContext, count: int):
+        await ctx.defer(ephemeral=True)
+        deleted = await ctx.channel.purge(limit=count)
+        await ctx.send_followup(f"Deleted {len(deleted)} messages.")
+
+
+def setup(bot: commands.Bot):
+    bot.add_cog(Moderation(bot))
+```
+
+The checks run before the function starts. If a check fails, the error event in
+`main.py` answers the user.
+
+## Step 5: Reminder cog with SQLite and a task loop
+
+`cogs/reminders.py` stores reminders in a local SQLite file and checks them
+every 30 seconds. Python includes `sqlite3`, so no extra package is needed.
+
+```python3
+import sqlite3
+from datetime import datetime, timezone
+
+import rum
+from rum.ext import commands, tasks
+
+
+class Reminders(commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+        self.db = sqlite3.connect("reminders.db")
+        self.db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS reminders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                channel_id INTEGER NOT NULL,
+                text TEXT NOT NULL,
+                due REAL NOT NULL
+            )
+            """
+        )
+        self.db.commit()
+        self.check_reminders.start()
+
+    def cog_unload(self):
+        self.check_reminders.cancel()
+        self.db.close()
+
+    @commands.slash_command(description="Set a reminder")
+    async def remind(
+        self,
+        ctx: rum.ApplicationContext,
+        minutes: int,
+        text: str,
+    ):
+        await ctx.defer(ephemeral=True)
+        due = datetime.now(timezone.utc).timestamp() + minutes * 60
+        self.db.execute(
+            "INSERT INTO reminders (user_id, channel_id, text, due)"
+            " VALUES (?, ?, ?, ?)",
+            (ctx.author.id, ctx.channel.id, text, due),
+        )
+        self.db.commit()
+        await ctx.send_followup(f"Reminder set for {minutes} minutes from now.")
+
+    @tasks.loop(seconds=30)
+    async def check_reminders(self):
+        now = datetime.now(timezone.utc).timestamp()
+        rows = self.db.execute(
+            "SELECT id, user_id, channel_id, text FROM reminders WHERE due <= ?",
+            (now,),
+        ).fetchall()
+        for reminder_id, user_id, channel_id, text in rows:
+            channel = self.bot.get_channel(channel_id)
+            if channel is not None:
+                await channel.send(f"<@{user_id}> reminder: {text}")
+            self.db.execute("DELETE FROM reminders WHERE id = ?", (reminder_id,))
+        self.db.commit()
+
+    @check_reminders.before_loop
+    async def before_check_reminders(self):
+        await self.bot.wait_until_ready()
+
+
+def setup(bot: commands.Bot):
+    bot.add_cog(Reminders(bot))
+```
+
+The `before_loop` hook waits until Discord is ready before the first query.
+`cog_unload` stops the loop when the cog is removed.
+
+If you expect heavy write traffic, move the storage to an async database
+library. SQLite is fine for small bots and tests.
+
+## Step 6: Add a persistent button
+
+Persistent views keep working after a restart. Give every item a fixed
+`custom_id` and register the view again when the bot starts.
+
+```python3
+import rum
+from rum.ext import commands
+
+
+class VerifyButton(rum.ui.Button):
+    def __init__(self):
+        super().__init__(
+            label="Get the Member role",
+            style=rum.ButtonStyle.success,
+            custom_id="verify:member",
+        )
+
+    async def callback(self, interaction: rum.Interaction):
+        role = interaction.guild.get_role(123456789012345678)
+        if role is None:
+            await interaction.response.send_message(
+                "The role is missing.", ephemeral=True
+            )
+            return
+        await interaction.user.add_roles(role)
+        await interaction.response.send_message(
+            "You now have the role.", ephemeral=True
+        )
+
+
+class VerifyView(rum.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.add_item(VerifyButton())
+
+
+class Roles(commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+        self.bot.add_view(VerifyView())
+
+    @commands.slash_command(description="Send the role button")
+    @commands.has_permissions(manage_roles=True)
+    async def post_roles(self, ctx: rum.ApplicationContext):
+        await ctx.respond("Click the button below.", view=VerifyView())
+
+
+def setup(bot: commands.Bot):
+    bot.add_cog(Roles(bot))
+```
+
+Add `"cogs.roles"` to the extension list in `main.py` and add the cog to your
+project. See [components](components.mdx) for select menus, modals and
+Components V2.
+
+## Step 7: Run and test
+
+Start the bot:
+
+```shell
+python3 main.py
+```
+
+Then test in your server:
+
+1. Run `/ping` and `!hello`.
+2. Run `/purge 5`. A member without Manage Messages gets an error message.
+3. Run `/remind 1 test`. The bot sends a reminder after about one minute.
+4. Restart the bot and click the role button. It still works.
+
+If commands do not appear, check `debug_guilds`. You must be in that server,
+and the bot needs the `applications.commands` scope. Re-invite the bot with
+that scope if needed.
+
+## Where to go next
+
+- [Slash commands](slash_commands.mdx) — options, autocomplete, groups
+- [Events](events.mdx) — listeners and `wait_for`
+- [Components](components.mdx) — buttons, modals, Components V2
+- [Caching](caching.mdx) — save memory on large bots
+- [Deploying](deploying.mdx) — systemd, Docker, sharding
