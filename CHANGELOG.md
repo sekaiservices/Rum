@@ -12,6 +12,7 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+- Added new documentation guides for caching (`docs/caching.mdx`) and for components, views and modals (`docs/components.mdx`), and expanded the `rum.ext.commands` overview.
 - Added `rum.ext.jishaku`, a built-in extension with Jishaku-style debug commands (`jsk py`, `jsk py_inspect`, `jsk shell`, `jsk load`/`unload`/`reload`, `jsk extensions`, `jsk debug`, `jsk latency`, `jsk tasks`, `jsk cat`, `jsk shutdown`). Every command is restricted to the bot owner and any custom user IDs (set `bot.jishaku_allowed_ids` or pass `allowed_ids` to `Jishaku`). Load it with `bot.load_extension("rum.ext.jishaku")`.
 - Added Components V2 support for `Collapsible` (type `24`), `OverflowMenu` (type `25`), and `MenuActionItem` (type `26`), including `CollapsibleItem` and `OverflowMenuGroup` payload types, `MenuActionItemStyle`, and the matching `rum.ui` wrappers. Overflow Menus can be used in `ActionRow`s alongside Buttons or as a `Section` accessory, and Collapsibles can be used at the top level or inside a `Container`.
 - Added the `ColorPicker` modal component (type `28`), `rum.ui.ColorPicker`, and `Label.set_color_picker`.

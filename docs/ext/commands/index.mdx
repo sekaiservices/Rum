@@ -2,7 +2,75 @@
 
 `rum` offers a lower level aspect on interacting with Discord. Often times, the library is used for the creation of bots. However this task can be daunting and confusing to get correctly the first time. Many times there comes a repetition in creating a bot command framework that is extensible, flexible, and powerful. For this reason, `rum` comes with an extension library that handles this for you.
 
-- [commands](commands.mdx)
-- [cogs](cogs.mdx)
-- [extensions](extensions.mdx)
+`rum.ext.commands` provides two ways to write commands:
+
+- **Prefix commands** — reactions to messages that start with a prefix such as
+  `!`. They need the `Intents.message_content` privileged intent.
+- **Application commands** — slash, user and message commands registered with
+  Discord. `commands.Bot` is a subclass of `rum.Bot`, so it supports both in
+  one bot.
+
+## Prefix commands
+
+```python
+import rum
+from rum.ext import commands
+
+intents = rum.Intents.default()
+intents.message_content = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+
+@bot.command()
+async def ping(ctx: commands.Context):
+    """Respond with pong."""
+    await ctx.send("Pong!")
+
+
+bot.run("TOKEN")
+```
+
+## Slash commands
+
+Slash commands are defined with `@bot.slash_command` (or
+`@commands.slash_command` inside a cog):
+
+```python
+import rum
+from rum.ext import commands
+
+bot = commands.Bot(command_prefix="!", intents=rum.Intents.default())
+
+
+@bot.slash_command(description="Add two numbers")
+async def add(
+    ctx: rum.ApplicationContext,
+    left: int,
+    right: int,
+):
+    await ctx.respond(f"{left + right}")
+
+
+bot.run("TOKEN")
+```
+
+## Cogs and extensions
+
+Group commands in a `commands.Cog`, then add the cog with `bot.add_cog`. To
+load and reload code at runtime, put cogs and commands in an extension file
+with a `setup(bot)` function and use `bot.load_extension("my_extension")`.
+
+## Checks and cooldowns
+
+Use `@commands.is_owner()`, `@commands.guild_only()`, `@commands.has_permissions(...)`
+or a custom `@commands.check(predicate)` to restrict commands. Use
+`@commands.cooldown(rate, per, commands.BucketType.user)` to rate limit them.
+Inside a cog, `cog_check` runs for every command in the cog.
+
+## More
+
+- [commands](commands.mdx) — bulk of the command framework
+- [cogs](cogs.mdx) — grouping commands, listeners and state
+- [extensions](extensions.mdx) — loading and reloading commands at runtime
 - [API Reference](../../api/rum/ext/commands/index.mdx)

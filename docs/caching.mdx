@@ -1,0 +1,127 @@
+# Caching
+
+rum keeps Discord objects in memory so it does not have to fetch them from the
+API again. Every cache is created by a **cache provider**. Pass your own with
+`cache_provider` and the library uses it for every cache it makes.
+
+```python
+import rum
+
+bot = rum.Bot(cache_provider=rum.DefaultCacheProvider(), intents=intents)
+```
+
+Without `cache_provider`, rum uses `rum.DefaultCacheProvider` with the message
+cache capped at 1000 messages.
+
+## What is cached
+
+The default provider creates caches for these kinds, each named by
+`rum.CacheKind`:
+
+| Kind | What it holds | Default limit |
+| --- | --- | --- |
+| `USER` | Users | unlimited |
+| `GUILD` | Guilds | unlimited |
+| `CHANNEL` | Guild channels | unlimited |
+| `MEMBER` | Guild members | unlimited |
+| `ROLE` | Roles | unlimited |
+| `EMOJI`, `STICKER` | Custom emojis and stickers | unlimited |
+| `ScheduledEvent`, `SoundboardSound`, `StageInstance`, `VoiceState` | The matching objects | unlimited |
+
+The message cache is separate. Use `max_messages` to cap it, or `None` to turn
+it off.
+
+## Cache rules
+
+A `rum.CacheRule` controls one `CacheKind`. You can turn a kind off, cap it,
+expire old entries, or keep only some fields to save memory:
+
+```python
+import rum
+
+provider = rum.DefaultCacheProvider(
+    # Keep no message history at all (the default keeps 1000).
+    max_messages=None,
+    rules={
+        # Keep at most 5000 members per guild, and only these fields.
+        rum.CacheKind.MEMBER: rum.CacheRule(
+            max_entries=5_000,
+            fields=frozenset({"nick", "joined_at", "activities"}),
+        ),
+        # Forums are not needed by this bot.
+        rum.CacheKind.CHANNEL: rum.CacheRule(
+            fields=frozenset({"name", "topic"}),
+        ),
+        # Users are fetched again after one hour.
+        rum.CacheKind.USER: rum.CacheRule(max_entries=20_000, ttl=3600),
+        # Keep no emojis or stickers.
+        rum.CacheKind.EMOJI: rum.CacheRule(enabled=False),
+        rum.CacheKind.STICKER: rum.CacheRule(enabled=False),
+    },
+)
+
+bot = rum.Bot(cache_provider=provider, intents=intents)
+```
+
+A rule has these options:
+
+- `enabled`: set to `False` to keep nothing of that kind.
+- `max_entries`: keep at most this many entries. The least recently used ones
+  are dropped first.
+- `ttl`: drop an entry after this many seconds.
+- `fields`: drop every field that is not listed when the entry is written.
+  Fields that identify the object (`id`, `guild_id`, `user`, ...) are always
+  kept.
+
+Read the current rule for a kind with `provider.rule_for(kind)`. Build a cache
+with a rule with `provider.cache_for(kind, container)`.
+
+## Custom cache providers
+
+Subclass `rum.DefaultCacheProvider` and override only the caches you need.
+Each `create_*_cache` method returns a `MutableMapping`, so you can return a
+plain `dict`, an `LRUCache`, a `RuledCache`, or your own dict-like object.
+
+```python
+import rum
+
+
+class MyProvider(rum.DefaultCacheProvider):
+    def create_emoji_cache(self):
+        return {}  # plain dict, no eviction
+
+    def create_guild_member_cache(self, guild):
+        # Return a mapping that stores members somewhere else.
+        return {}
+```
+
+Use `cache_for` to keep the rule of a kind when you supply your own container:
+
+```python
+class RedisProvider(rum.DefaultCacheProvider):
+    def create_emoji_cache(self):
+        return self.cache_for(rum.CacheKind.EMOJI, container=my_redis_mapping)
+```
+
+If your cache stores copies (for example on disk or in a database) and does not
+keep the Discord objects in memory, set `self.keeps_object_references = False`
+in the provider. Otherwise rum evicts entries when the Python objects are
+garbage collected.
+
+## Memory and the native extension
+
+When the optional Rust extension is built, bounded and ruled caches use
+`LRUCache` / `RuledCache` and unbounded caches use `NativeDict`, which uses
+much less memory than a `dict` with integer keys. Without the extension, pure
+Python caches are used and behave the same.
+
+## Examples
+
+- [`examples/cache_rules.py`](https://github.com/sekaiservices/Rum/blob/main/examples/cache_rules.py) — per-kind cache rules, TTLs and field trimming
+- [`examples/custom_cache_json_file.py`](https://github.com/sekaiservices/Rum/blob/main/examples/custom_cache_json_file.py) — a disk-backed cache provider
+- [`examples/custom_cache_msgspec.py`](https://github.com/sekaiservices/Rum/blob/main/examples/custom_cache_msgspec.py) — an instrumented in-memory provider
+- [`examples/ram_usage.py`](https://github.com/sekaiservices/Rum/blob/main/examples/ram_usage.py) — SQLite-backed members with memory reporting
+
+## API reference
+
+- [`rum.cache`](api/rum/cache.mdx) — `CacheKind`, `CacheRule`, `DefaultCacheProvider`, `LRUCache`, `RuledCache`, `NullCache`

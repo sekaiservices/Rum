@@ -1,0 +1,166 @@
+# Components, views and modals
+
+Discord messages can hold interactive components: buttons, select menus, and
+the newer Components V2 layout items. rum exposes them through `rum.ui` for
+Python code and through `rum.components` for raw payload handling.
+
+## Buttons and views
+
+Subclass `rum.ui.View` and add items. A view with `timeout=None` is persistent
+and can be registered with `bot.add_view` after a restart.
+
+```python
+import rum
+
+
+class ConfirmView(rum.ui.View):
+    def __init__(self):
+        super().__init__(timeout=60)
+
+    @rum.ui.button(label="Confirm", style=rum.ButtonStyle.success)
+    async def confirm(self, button: rum.ui.Button, interaction: rum.Interaction):
+        await interaction.response.send_message("Confirmed!", ephemeral=True)
+
+    @rum.ui.button(label="Cancel", style=rum.ButtonStyle.danger)
+    async def cancel(self, button: rum.ui.Button, interaction: rum.Interaction):
+        await interaction.response.send_message("Cancelled.", ephemeral=True)
+
+
+@bot.slash_command(description="Ask for confirmation")
+async def ask(ctx: rum.ApplicationContext):
+    await ctx.respond("Are you sure?", view=ConfirmView())
+```
+
+You can also build items as classes, which is useful for persistent views
+because each item can set its own `custom_id`:
+
+```python
+class RoleButton(rum.ui.Button):
+    def __init__(self, role: rum.Role):
+        super().__init__(
+            label=role.name,
+            style=rum.ButtonStyle.primary,
+            custom_id=str(role.id),
+        )
+
+    async def callback(self, interaction: rum.Interaction):
+        await interaction.response.send_message("Clicked!", ephemeral=True)
+```
+
+Views also support select menus (`rum.ui.Select`), checkboxes
+(`rum.ui.Checkbox`, `rum.ui.CheckboxGroup`), radio groups (`rum.ui.RadioGroup`)
+and file uploads (`rum.ui.FileUpload`).
+
+## Components V2
+
+Components V2 lets a message use layout components instead of just an embed.
+`rum.ui` wraps the new types:
+
+- **`rum.ui.Container`** groups items with an optional accent `colour`. It takes
+  text displays, sections, action rows, separators, media galleries and
+  collapsibles.
+- **`rum.ui.TextDisplay`** shows markdown text.
+- **`rum.ui.Section`** shows text with an accessory, such as a button,
+  thumbnail or overflow menu. Use `section.set_thumbnail(url, size=...)` or
+  `section.set_accessory(...)`.
+- **`rum.ui.Separator`** draws a divider.
+- **`rum.ui.MediaGallery`** shows up to 10 images or videos.
+- **`rum.ui.Collapsible`** holds up to 10 `rum.ui.CollapsibleItem` entries. Each
+  item has a `label`, an optional `description`, `expanded`, and its own items.
+- **`rum.ui.OverflowMenu`** holds up to 8 `rum.ui.OverflowMenuGroup`s, and each
+  group holds up to 8 `rum.ui.MenuActionItem`s. Items can have
+  `MenuActionItemStyle.default`, `danger`, or `link` with a `url`.
+- **`rum.ui.Thumbnail`** shows an image with a `size`: `ThumbnailSize.large`,
+  `large_responsive` (default), `medium`, `medium_responsive`, or `small`.
+
+Wrap the layout in `rum.ui.DesignerView` and send it as the view:
+
+```python
+import rum
+
+kick = rum.ui.MenuActionItem(label="Kick", custom_id="kick")
+ban = rum.ui.MenuActionItem(
+    label="Ban", custom_id="ban", style=rum.MenuActionItemStyle.danger
+)
+history = rum.ui.MenuActionItem(
+    label="View History",
+    style=rum.MenuActionItemStyle.link,
+    url="https://discord.com/developers/docs",
+)
+
+menu = rum.ui.OverflowMenu(
+    rum.ui.OverflowMenuGroup(kick, ban, label="Moderation"),
+    rum.ui.OverflowMenuGroup(history),
+)
+
+collapsible = rum.ui.Collapsible(
+    rum.ui.CollapsibleItem(
+        rum.ui.TextDisplay("New feature"), label="New Content", expanded=True
+    ),
+    rum.ui.CollapsibleItem(rum.ui.TextDisplay("Bug fix"), label="Fixes"),
+)
+
+container = rum.ui.Container(
+    rum.ui.TextDisplay("# Patch Notes"),
+    collapsible,
+    rum.ui.ActionRow(
+        rum.ui.Button(label="Mute", custom_id="mute"),
+        menu,
+    ),
+    colour=0x5865F2,
+)
+
+view = rum.ui.DesignerView(container)
+```
+
+`OverflowMenu` can also be used as the accessory of a `Section`.
+
+## Modals
+
+`rum.ui.DesignerModal` builds a modal from components. Use `rum.ui.Label` to
+wrap inputs, selects and color pickers with a title and optional description.
+`rum.ui.ColorPicker` is a modal item (type `28`); `Label.set_color_picker(...)`
+adds one to a label.
+
+```python
+import rum
+
+
+class FeedbackModal(rum.ui.DesignerModal):
+    def __init__(self, *args, **kwargs):
+        accent = rum.ui.Label(
+            "Accent color",
+            description="Used for buttons in your settings.",
+        )
+        accent.set_color_picker(custom_id="accent", default=0x5865F2)
+        super().__init__(
+            rum.ui.Label(
+                "Your feedback",
+                rum.ui.InputText(placeholder="Tell us what you think", required=True),
+            ),
+            accent,
+            *args,
+            **kwargs,
+        )
+
+    async def callback(self, interaction: rum.Interaction):
+        text = self.children[0].item.value
+        color = self.children[1].item.value
+        await interaction.response.send_message(
+            f"Feedback saved with color `#{color:06X}`.", ephemeral=True
+        )
+```
+
+Open a modal from a slash command with `await ctx.send_modal(modal)` or from a
+view callback with `await interaction.response.send_modal(modal)`.
+
+## Examples
+
+- [`examples/views/button_roles.py`](https://github.com/sekaiservices/Rum/blob/main/examples/views/button_roles.py) — persistent buttons
+- [`examples/views/paginator.py`](https://github.com/sekaiservices/Rum/blob/main/examples/views/paginator.py) — views from `rum.ext.pages`
+- [`examples/modal_dialogs.py`](https://github.com/sekaiservices/Rum/blob/main/examples/modal_dialogs.py) — modals with labels, inputs, selects and files
+
+## API reference
+
+- [`rum.ui`](api/rum/ui/index.mdx)
+- [`rum.components`](api/rum/components.mdx) — raw component classes and `_component_factory`
