@@ -397,14 +397,14 @@ Fetching the role member counts failed.
 
 Getting member counts using role IDs:
 
-``` python3
+```python
 counts = await guild.fetch_roles_member_counts()
 member_count = counts[123456789]
 ```
 
 Using a role object:
 
-``` python3
+```python
 counts = await guild.fetch_roles_member_counts()
 role = guild.get_role(123456789)
 member_count = counts[role]
@@ -527,13 +527,13 @@ The permission overwrite information is not in proper form.
 
 Creating a basic channel:
 
-``` python3
+```python
 channel = await guild.create_text_channel('cool-channel')
 ```
 
 Creating a "secret" channel:
 
-``` python3
+```python
 overwrites = {
     guild.default_role: discord.PermissionOverwrite(read_messages=False),
     guild.me: discord.PermissionOverwrite(read_messages=True)
@@ -785,13 +785,13 @@ The argument is not in proper form.
 
 Creating a basic channel:
 
-``` python3
+```python
 channel = await guild.create_forum_channel('cool-channel')
 ```
 
 Creating a "secret" channel:
 
-``` python3
+```python
 overwrites = {
     guild.default_role: discord.PermissionOverwrite(read_messages=False),
     guild.me: discord.PermissionOverwrite(read_messages=True)
@@ -1902,7 +1902,7 @@ You must have the `Permissions.manage_roles` permission to do this.
 
 Example:
 
-``` python3
+```python
 positions = {
     bots_role: 1, # penultimate role
     tester_role: 2,

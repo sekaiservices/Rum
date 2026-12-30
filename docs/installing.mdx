@@ -11,7 +11,7 @@ rum works with Python 3.11 or higher. Support for earlier versions of Python is 
 > [!NOTE]
 > rum is not published on PyPI. Install it directly from the repository URL.
 
-```
+```shell
 python3 -m pip install -U "git+https://github.com/sekaiservices/Rum.git"
 
 For Windows users, this command should be used to install the pre-release: ::
@@ -21,7 +21,7 @@ py -3 -m pip install -U "git+https://github.com/sekaiservices/Rum.git"
 
 You can get the library directly from the repository:
 
-```
+```shell
 python3 -m pip install -U "git+https://github.com/sekaiservices/Rum.git"
 ```
 
@@ -36,7 +36,7 @@ For optional extras, install `rum[voice]` (voice support) or `rum[music]`.
 
 To get voice support, you should use `rum[voice]` instead of `rum`, e.g.
 
-```
+```shell
 python3 -m pip install -U "rum[voice] @ git+https://github.com/sekaiservices/Rum.git"
 ```
 
@@ -48,7 +48,7 @@ On Linux environments, installing voice requires getting the following dependenc
 
 For a Debian-based system, the following command will get these dependencies:
 
-``` shell
+```shell
 $ apt install libffi-dev libnacl-dev python3-dev
 ```
 
@@ -114,7 +114,7 @@ rum revolves around the concept of `events`. An event is something you listen to
 
 A quick example to showcase how events work:
 
-``` python3
+```python
 import rum
 
 class MyClient(rum.Client):

@@ -22,6 +22,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
+- Fixed missing code highlighting on the docs website. Guide code blocks used a space after the fence (`` ``` python3 ``), which GitHub tolerates but Shiki does not, so they rendered as plain text (the `python3` grammar does not exist; only `python` does). Normalized all spaced fences in `docs/` to the unspaced form, folded `python3` to `python`, retagged the `python3 -m pip ...` install commands in `docs/installing.mdx` as `shell`, and made `website/scripts/prepare-docs.mjs` normalize spaced/aliased fences at build time (same-line only, so a bare fence followed by code starting with a language name is never joined). Also restored the website source files that had been deleted from the `sekai-rum-docs` repo HEAD and pinned explicit `github-light`/`github-dark` Shiki themes in `astro.config.mjs`.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

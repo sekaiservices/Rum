@@ -211,14 +211,14 @@ These are meant to be passed into the `.Bot.command_prefix` attribute.
 
 #### Example
 
-``` python3
+```python
 bot = commands.Bot(command_prefix=commands.when_mentioned_or('!'))
 ```
 
 > [!NOTE]
 > This callable returns another callable, so if this is done inside a custom callable, you must call the returned callable, for example:
 >
-> ``` python3
+> ```python
 > async def get_prefix(bot, message):
 >     extras = await prefixes_for(message.guild) # returns a list
 >     return commands.when_mentioned_or(*extras)(bot, message)
