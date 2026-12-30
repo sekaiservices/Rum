@@ -235,10 +235,12 @@ class DynamicButton(ui.Button[V_co]):
         label_callback: typing.Callable[[typing.Self], str],
         **kwargs,  # type: ignore
     ):
-        super().__init__(**kwargs)  # type: ignore
-
+        # Pycord reads ``self.label`` during super().__init__, so set the
+        # callbacks before calling it.
         self.callback = callback  # type: ignore
         self.label_callback = label_callback
+
+        super().__init__(**kwargs)  # type: ignore
 
     @property
     def label(self) -> str:

@@ -29,6 +29,7 @@ import pytest
 import rum
 from rum.ext import commands
 from rum.ext.jishaku import Jishaku
+from rum.ext.jishaku.paginators import PaginatorInterface, WrappedPaginator
 from rum.ext.jishaku.repl import AsyncCodeExecutor, Scope
 from rum.ext.jishaku.shell import ShellReader
 
@@ -112,6 +113,15 @@ async def test_repl_evaluates_code_and_keeps_scope():
     async for result in AsyncCodeExecutor("await asyncio.sleep(0)\nx + 1", scope=scope):
         results.append(result)
     assert results == [3]
+
+
+async def test_paginator_interface_buttons():
+    bot = _bot()
+    paginator = WrappedPaginator(prefix="```", suffix="```", max_size=1975)
+    paginator.add_line("hello")
+    interface = PaginatorInterface(bot, paginator)
+    assert len(interface.buttons) == 7
+    assert all(button.label for button in interface.buttons)
 
 
 async def test_shell_reader_streams_output():
