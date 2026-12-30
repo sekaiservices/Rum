@@ -300,18 +300,24 @@ Fetching the subscribed users failed.
 
 Usage :
 
-    async for user in event.subscribers(limit=100):
-        print(user.name)
+```python
+async for user in event.subscribers(limit=100):
+    print(user.name)
+```
 
 Flattening into a list: :
 
-    users = await event.subscribers(limit=100).flatten()
-    # users is now a list of User...
+```python
+users = await event.subscribers(limit=100).flatten()
+# users is now a list of User...
+```
 
 Getting members instead of user objects: :
 
-    async for member in event.subscribers(limit=100, as_member=True):
-        print(member.display_name)
+```python
+async for member in event.subscribers(limit=100, as_member=True):
+    print(member.display_name)
+```
 
 ### `ScheduledEventLocation`
 

@@ -27,7 +27,7 @@ python3 -m pip install -U "git+https://github.com/sekaiservices/Rum.git"
 
 If you are using Windows, then the following should be used instead:
 
-```
+```shell
 py -3 -m pip install -U "git+https://github.com/sekaiservices/Rum.git"
 ```
 
@@ -93,7 +93,7 @@ Congratulations. You now have a virtual environment all set up.
 
 To work on rum itself, clone the repository and install it in editable mode
 
-```
+```shell
 $ git clone git@github.com:sekaiservices/Rum.git
 $ cd Rum
 $ pip install -e ".[voice]"
@@ -104,7 +104,7 @@ $ pip install -e ".[voice]"
 
 Alternatively, use [uv](https://docs.astral.sh/uv/) which handles extras without any quoting
 
-```
+```shell
 $ uv sync --group dev --group test --extra voice
 ```
 

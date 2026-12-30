@@ -151,13 +151,17 @@ Getting the subscriptions failed.
 
 Usage :
 
-    async for subscription in sku.fetch_subscriptions(discord.Object(id=123456789)):
-        print(subscription.status)
+```python
+async for subscription in sku.fetch_subscriptions(discord.Object(id=123456789)):
+    print(subscription.status)
+```
 
 Flattening into a list :
 
-    subscriptions = await sku.fetch_subscriptions(discord.Object(id=123456789)).flatten()
-    # subscriptions is now a list of Subscription...
+```python
+subscriptions = await sku.fetch_subscriptions(discord.Object(id=123456789)).flatten()
+# subscriptions is now a list of Subscription...
+```
 
 All parameters except for `user` are optional.
 

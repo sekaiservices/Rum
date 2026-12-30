@@ -112,11 +112,13 @@ Can be subclassed for extra customizablilty.
 
 just replace the following like so: :
 
-    vc.start_recording(
-        MySubClassedSink(),
-        finished_callback,
-        ctx.channel,
-    )
+```python
+vc.start_recording(
+    MySubClassedSink(),
+    finished_callback,
+    ctx.channel,
+)
+```
 
 *Added in 2.0.*
 

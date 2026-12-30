@@ -271,11 +271,13 @@ Purging the messages failed.
 
 Deleting bot's messages :
 
-    def is_me(m):
-        return m.author == client.user
+```python
+def is_me(m):
+    return m.author == client.user
 
-    deleted = await thread.purge(limit=100, check=is_me)
-    await thread.send(f'Deleted {len(deleted)} message(s)')
+deleted = await thread.purge(limit=100, check=is_me)
+await thread.send(f'Deleted {len(deleted)} message(s)')
+```
 
 #### `edit()`
 

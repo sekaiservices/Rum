@@ -1304,11 +1304,13 @@ Purging the messages failed.
 
 Deleting bot's messages :
 
-    def is_me(m):
-        return m.author == client.user
+```python
+def is_me(m):
+    return m.author == client.user
 
-    deleted = await channel.purge(limit=100, check=is_me)
-    await channel.send(f'Deleted {len(deleted)} message(s)')
+deleted = await channel.purge(limit=100, check=is_me)
+await channel.send(f'Deleted {len(deleted)} message(s)')
+```
 
 #### `webhooks()`
 
@@ -2046,11 +2048,13 @@ Purging the messages failed.
 
 Deleting bot's messages :
 
-    def is_me(m):
-        return m.author == client.user
+```python
+def is_me(m):
+    return m.author == client.user
 
-    deleted = await channel.purge(limit=100, check=is_me)
-    await channel.send(f'Deleted {len(deleted)} message(s)')
+deleted = await channel.purge(limit=100, check=is_me)
+await channel.send(f'Deleted {len(deleted)} message(s)')
+```
 
 #### `webhooks()`
 

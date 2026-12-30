@@ -1073,13 +1073,17 @@ Getting the members failed.
 
 Usage :
 
-    async for member in guild.fetch_members(limit=150):
-        print(member.name)
+```python
+async for member in guild.fetch_members(limit=150):
+    print(member.name)
+```
 
 Flattening into a list :
 
-    members = await guild.fetch_members(limit=150).flatten()
-    # members is now a list of Member...
+```python
+members = await guild.fetch_members(limit=150).flatten()
+# members is now a list of Member...
+```
 
 #### `search_members()`
 
@@ -1254,13 +1258,17 @@ An error occurred while fetching the information.
 
 Usage :
 
-    async for ban in guild.bans(limit=150):
-        print(ban.user.name)
+```python
+async for ban in guild.bans(limit=150):
+    print(ban.user.name)
+```
 
 Flattening into a list :
 
-    bans = await guild.bans(limit=150).flatten()
-    # bans is now a list of BanEntry...
+```python
+bans = await guild.bans(limit=150).flatten()
+# bans is now a list of BanEntry...
+```
 
 #### `prune_members()`
 
@@ -2015,11 +2023,13 @@ You must have the `Permissions.ban_members` permission to do this.
 
 Example Usage: :
 
-    # Ban multiple users
-    successes, failures = await guild.bulk_ban(user1, user2, user3, ..., reason="Raid")
+```python
+# Ban multiple users
+successes, failures = await guild.bulk_ban(user1, user2, user3, ..., reason="Raid")
 
-    # Ban a list of users
-    successes, failures = await guild.bulk_ban(*users)
+# Ban a list of users
+successes, failures = await guild.bulk_ban(*users)
+```
 
 #### Parameters
 
@@ -2175,18 +2185,24 @@ An error occurred while fetching the audit logs.
 
 Getting the first 100 entries: :
 
-    async for entry in guild.audit_logs(limit=100):
-        print(f'{entry.user} did {entry.action} to {entry.target}')
+```python
+async for entry in guild.audit_logs(limit=100):
+    print(f'{entry.user} did {entry.action} to {entry.target}')
+```
 
 Getting entries for a specific action: :
 
-    async for entry in guild.audit_logs(action=discord.AuditLogAction.ban):
-        print(f'{entry.user} banned {entry.target}')
+```python
+async for entry in guild.audit_logs(action=discord.AuditLogAction.ban):
+    print(f'{entry.user} banned {entry.target}')
+```
 
 Getting entries made by a specific user: :
 
-    entries = await guild.audit_logs(limit=None, user=guild.me).flatten()
-    await channel.send(f'I made {len(entries)} moderation actions.')
+```python
+entries = await guild.audit_logs(limit=None, user=guild.me).flatten()
+await channel.send(f'I made {len(entries)} moderation actions.')
+```
 
 #### `widget()`
 

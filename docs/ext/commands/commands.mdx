@@ -17,7 +17,7 @@ async def foo(ctx, arg):
 
 With the following prefix (`$`), it would be invoked by the user via:
 
-```
+```shell
 $foo abc
 ```
 
@@ -27,7 +27,7 @@ There are two ways of registering a command. The first one is by using `.Bot.com
 
 Essentially, these two are equivalent:
 
-```
+```python
 from rum.ext import commands
 
 bot = commands.Bot(command_prefix='$')
@@ -530,7 +530,7 @@ async def ban(ctx, members: commands.Greedy[rum.Member],
 
 This command can be invoked any of the following ways:
 
-```
+```shell
 $ban @Member @Member2 spam bot
 $ban @Member @Member2 7 spam bot
 $ban @Member spam

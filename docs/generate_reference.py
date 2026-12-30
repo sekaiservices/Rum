@@ -91,11 +91,84 @@ def render(text: str) -> str:
     text = re.sub(r"\bpy:([a-zA-Z_]+)", r"\1", text)
     text = text.replace("\\|", "|")
     text = re.sub(r"^``` +$", "```", text, flags=re.MULTILINE)
+    text = _fence_examples(text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = text.strip()
     _rendered[text] = text
     return text
 
+
+
+_PYTHON_HINT = re.compile(
+    r"\b(async\s+def|def |class |await |async for |async with |for \w+ in "
+    r"|import |from \w+ import|return |except|try:|print\(|lambda |yield |finally:)"
+)
+
+
+def _looks_like_python(lines):
+    txt = "\n".join(lines)
+    if _PYTHON_HINT.search(txt):
+        return True
+    for line in lines:
+        stripped = line.strip()
+        if stripped and re.match(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*\s*(\(|=)", stripped):
+            return True
+        if stripped.startswith("@"):
+            return True
+    return False
+
+
+def _fence_examples(text):
+    """Convert indented example blocks in docstrings to fenced ```python.
+
+    Pandoc renders reST literal blocks (indented examples) as indented
+    Markdown, which neither GitHub nor the docs site highlights. Fencing
+    them here means a regenerated API reference keeps highlighting.
+    Blocks whose content does not look like Python are left alone.
+    """
+    lines = text.splitlines()
+    out = []
+    i = 0
+    in_fence = False
+    while i < len(lines):
+        line = lines[i]
+        if re.match(r"^\s*(```|~~~)", line):
+            in_fence = not in_fence
+            out.append(line)
+            i += 1
+            continue
+        if in_fence or re.match(r"^\s+>", line):
+            out.append(line)
+            i += 1
+            continue
+        if re.match(r"^ {4,}\S", line):
+            block = []
+            j = i
+            while j < len(lines):
+                cur = lines[j]
+                if re.match(r"^ {4,}\S", cur):
+                    block.append(cur[4:])
+                    j += 1
+                elif cur.strip() == "":
+                    k = j + 1
+                    while k < len(lines) and lines[k].strip() == "":
+                        k += 1
+                    if k < len(lines) and re.match(r"^ {4,}\S", lines[k]):
+                        block.append("")
+                        j += 1
+                    else:
+                        break
+                else:
+                    break
+            if _looks_like_python(block):
+                out += ["```python", *block, "```"]
+            else:
+                out += lines[i:j]
+            i = j
+            continue
+        out.append(line)
+        i += 1
+    return "\n".join(out)
 
 def signature(obj: Any) -> str:
     try:

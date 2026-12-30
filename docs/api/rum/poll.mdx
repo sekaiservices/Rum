@@ -118,19 +118,23 @@ You cannot add an answer to an existing poll.
 
 Regular usage :
 
-    poll = Poll(
-        question=PollMedia("What's your favorite color?"),
+```python
+poll = Poll(
+    question=PollMedia("What's your favorite color?"),
 
-        answers=[PollAnswer("Red", "❤")]
-        duration=24,
-        allow_multiselect=False
-    )
-    poll.add_answer(text="Green", emoji="💚")
-    poll.add_answer(text="Blue", emoji="💙")
+    answers=[PollAnswer("Red", "❤")]
+    duration=24,
+    allow_multiselect=False
+)
+poll.add_answer(text="Green", emoji="💚")
+poll.add_answer(text="Blue", emoji="💙")
+```
 
 Chaining style :
 
-    poll = Poll("What's your favorite color?").add_answer("Red", emoji="❤").add_answer("Green").add_answer("Blue")
+```python
+poll = Poll("What's your favorite color?").add_answer("Red", emoji="❤").add_answer("Green").add_answer("Blue")
+```
 
 #### `end()`
 
@@ -221,15 +225,19 @@ This poll wasn't received from a message.
 
 Usage :
 
-    async for user in answer.users():
-        print(f'{user} voted **{answer.text}**!')
+```python
+async for user in answer.users():
+    print(f'{user} voted **{answer.text}**!')
+```
 
 Flattening into a list: :
 
-    users = await answer.users().flatten()
-    # users is now a list of User...
-    winner = random.choice(users)
-    await channel.send(f'{winner} has won the raffle.')
+```python
+users = await answer.users().flatten()
+# users is now a list of User...
+winner = random.choice(users)
+await channel.send(f'{winner} has won the raffle.')
+```
 
 ### `PollAnswerCount`
 

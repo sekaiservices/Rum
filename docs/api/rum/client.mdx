@@ -322,13 +322,15 @@ If you want more control over the event loop then this function should not be us
 
 Roughly Equivalent to: :
 
-    try:
-        loop.run_until_complete(start(*args, **kwargs))
-    except KeyboardInterrupt:
-        loop.run_until_complete(close())
-        # cancel all tasks lingering
-    finally:
-        loop.close()
+```python
+try:
+    loop.run_until_complete(start(*args, **kwargs))
+except KeyboardInterrupt:
+    loop.run_until_complete(close())
+    # cancel all tasks lingering
+finally:
+    loop.close()
+```
 
 > [!WARNING]
 > This function must be the last function to call due to the fact that it is blocking. That means that registration of events or anything being called after this function call will not execute until it returns.
@@ -550,9 +552,11 @@ A generator that retrieves every `.abc.GuildChannel` the client can 'access'.
 
 This is equivalent to: :
 
-    for guild in client.guilds:
-        for channel in guild.channels:
-            yield channel
+```python
+for guild in client.guilds:
+    for channel in guild.channels:
+        yield channel
+```
 
 > [!NOTE]
 > Just because you receive a `.abc.GuildChannel` does not mean that you can communicate in said channel. `.abc.GuildChannel.permissions_for` should be used for that.
@@ -572,9 +576,11 @@ Returns a generator with every `.Member` the client can see.
 
 This is equivalent to: :
 
-    for guild in client.guilds:
-        for member in guild.members:
-            yield member
+```python
+for guild in client.guilds:
+    for member in guild.members:
+        yield member
+```
 
 #### Yields
 
@@ -686,35 +692,39 @@ Raised if a timeout is provided and reached.
 
 Waiting for a user reply: :
 
-    @client.event
-    async def on_message(message):
-        if message.content.startswith('$greet'):
-            channel = message.channel
-            await channel.send('Say hello!')
+```python
+@client.event
+async def on_message(message):
+    if message.content.startswith('$greet'):
+        channel = message.channel
+        await channel.send('Say hello!')
 
-            def check(m):
-                return m.content == 'hello' and m.channel == channel
+        def check(m):
+            return m.content == 'hello' and m.channel == channel
 
-            msg = await client.wait_for('message', check=check)
-            await channel.send(f'Hello {msg.author}!')
+        msg = await client.wait_for('message', check=check)
+        await channel.send(f'Hello {msg.author}!')
+```
 
 Waiting for a thumbs up reaction from the message author: :
 
-    @client.event
-    async def on_message(message):
-        if message.content.startswith('$thumb'):
-            channel = message.channel
-            await channel.send('Send me that 👍 reaction, mate')
+```python
+@client.event
+async def on_message(message):
+    if message.content.startswith('$thumb'):
+        channel = message.channel
+        await channel.send('Send me that 👍 reaction, mate')
 
-            def check(reaction, user):
-                return user == message.author and str(reaction.emoji) == '👍'
+        def check(reaction, user):
+            return user == message.author and str(reaction.emoji) == '👍'
 
-            try:
-                reaction, user = await client.wait_for('reaction_add', timeout=60.0, check=check)
-            except asyncio.TimeoutError:
-                await channel.send('👎')
-            else:
-                await channel.send('👍')
+        try:
+            reaction, user = await client.wait_for('reaction_add', timeout=60.0, check=check)
+        except asyncio.TimeoutError:
+            await channel.send('👎')
+        else:
+            await channel.send('👍')
+```
 
 #### `add_listener()`
 
@@ -907,13 +917,17 @@ Getting the guilds failed.
 
 Usage :
 
-    async for guild in client.fetch_guilds(limit=150):
-        print(guild.name)
+```python
+async for guild in client.fetch_guilds(limit=150):
+    print(guild.name)
+```
 
 Flattening into a list :
 
-    guilds = await client.fetch_guilds(limit=150).flatten()
-    # guilds is now a list of Guild...
+```python
+guilds = await client.fetch_guilds(limit=150).flatten()
+# guilds is now a list of Guild...
+```
 
 All parameters are optional.
 
@@ -1432,12 +1446,16 @@ Retrieving the entitlements failed.
 
 Usage :
 
-    async for entitlement in client.entitlements():
-        print(entitlement.user_id)
+```python
+async for entitlement in client.entitlements():
+    print(entitlement.user_id)
+```
 
 Flattening into a list :
 
-    entitlements = await user.entitlements().flatten()
+```python
+entitlements = await user.entitlements().flatten()
+```
 
 All parameters are optional.
 

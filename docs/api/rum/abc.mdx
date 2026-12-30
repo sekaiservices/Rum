@@ -192,19 +192,25 @@ You must have the `discord.Permissions.manage_roles` permission to use this.
 
 Setting allow and deny: :
 
-    await message.channel.set_permissions(message.author, read_messages=True,
-                                                          send_messages=False)
+```python
+await message.channel.set_permissions(message.author, read_messages=True,
+                                                      send_messages=False)
+```
 
 Deleting overwrites :
 
-    await channel.set_permissions(member, overwrite=None)
+```python
+await channel.set_permissions(member, overwrite=None)
+```
 
 Using `discord.PermissionOverwrite` :
 
-    overwrite = discord.PermissionOverwrite()
-    overwrite.send_messages = False
-    overwrite.read_messages = True
-    await channel.set_permissions(member, overwrite=overwrite)
+```python
+overwrite = discord.PermissionOverwrite()
+overwrite.send_messages = False
+overwrite.read_messages = True
+await channel.set_permissions(member, overwrite=overwrite)
+```
 
 #### Parameters
 
@@ -633,11 +639,13 @@ This is useful for denoting long computations in your bot.
 
 Example Usage: :
 
-    async with channel.typing():
-        # simulate something heavy
-        await asyncio.sleep(10)
+```python
+async with channel.typing():
+    # simulate something heavy
+    await asyncio.sleep(10)
 
-    await channel.send('done!')
+await channel.send('done!')
+```
 
 #### `fetch_message()`
 
@@ -708,15 +716,19 @@ The request to get pinned messages failed.
 
 Usage :
 
-    counter = 0
-    async for pin in channel.pins(limit=250):
-        if pin.message.author == client.user:
-            counter += 1
+```python
+counter = 0
+async for pin in channel.pins(limit=250):
+    if pin.message.author == client.user:
+        counter += 1
+```
 
 Flattening into a list: :
 
-    pins = await channel.pins(limit=None).flatten()
-    # pins is now a list of MessagePin...
+```python
+pins = await channel.pins(limit=None).flatten()
+# pins is now a list of MessagePin...
+```
 
 All parameters are optional.
 
@@ -782,15 +794,19 @@ The request to get message history failed.
 
 Usage :
 
-    counter = 0
-    async for message in channel.history(limit=200):
-        if message.author == client.user:
-            counter += 1
+```python
+counter = 0
+async for message in channel.history(limit=200):
+    if message.author == client.user:
+        counter += 1
+```
 
 Flattening into a list: :
 
-    messages = await channel.history(limit=123).flatten()
-    # messages is now a list of Message...
+```python
+messages = await channel.history(limit=123).flatten()
+# messages is now a list of Message...
+```
 
 All parameters are optional.
 

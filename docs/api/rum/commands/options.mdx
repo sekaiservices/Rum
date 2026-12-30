@@ -55,16 +55,18 @@ The description localizations for this option. The values of this should be `"lo
 
 Basic usage: :
 
-    @bot.slash_command(guild_ids=[...])
-    async def hello(
-        ctx: discord.ApplicationContext,
-        name: Option(str, "Enter your name"),
-        age: Option(int, "Enter your age", min_value=1, max_value=99, default=18)
-        # passing the default value makes an argument optional
-        # you also can create optional argument using:
-        # age: Option(int, "Enter your age") = 18
-    ):
-        await ctx.respond(f"Hello! Your name is {name} and you are {age} years old.")
+```python
+@bot.slash_command(guild_ids=[...])
+async def hello(
+    ctx: discord.ApplicationContext,
+    name: Option(str, "Enter your name"),
+    age: Option(int, "Enter your age", min_value=1, max_value=99, default=18)
+    # passing the default value makes an argument optional
+    # you also can create optional argument using:
+    # age: Option(int, "Enter your age") = 18
+):
+    await ctx.respond(f"Hello! Your name is {name} and you are {age} years old.")
+```
 
 *Added in 2.0.*
 

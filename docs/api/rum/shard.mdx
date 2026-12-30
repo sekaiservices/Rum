@@ -92,8 +92,10 @@ Changes the client's presence.
 
 Example: :
 
-    game = discord.Game("with the API")
-    await client.change_presence(status=discord.Status.idle, activity=game)
+```python
+game = discord.Game("with the API")
+await client.change_presence(status=discord.Status.idle, activity=game)
+```
 
 *Changed in 2.0 Removed the `afk` keyword-only parameter.*
 

@@ -207,22 +207,28 @@ A factory method that creates a `FFmpegOpusAudio` after probing the input source
 
 Use this function to create an `FFmpegOpusAudio` instance instead of the constructor: :
 
-    source = await discord.FFmpegOpusAudio.from_probe("song.webm")
-    voice_client.play(source)
+```python
+source = await discord.FFmpegOpusAudio.from_probe("song.webm")
+voice_client.play(source)
+```
 
 If you are on Windows and don't have ffprobe installed, use the `fallback` method to probe using ffmpeg instead: :
 
-    source = await discord.FFmpegOpusAudio.from_probe("song.webm", method='fallback')
-    voice_client.play(source)
+```python
+source = await discord.FFmpegOpusAudio.from_probe("song.webm", method='fallback')
+voice_client.play(source)
+```
 
 Using a custom method of determining codec and bitrate: :
 
-    def custom_probe(source, executable):
-        # some analysis code here
-        return codec, bitrate
+```python
+def custom_probe(source, executable):
+    # some analysis code here
+    return codec, bitrate
 
-    source = await discord.FFmpegOpusAudio.from_probe("song.webm", method=custom_probe)
-    voice_client.play(source)
+source = await discord.FFmpegOpusAudio.from_probe("song.webm", method=custom_probe)
+voice_client.play(source)
+```
 
 #### Parameters
 
