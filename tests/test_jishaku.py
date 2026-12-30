@@ -29,7 +29,8 @@ import pytest
 import rum
 from rum.ext import commands
 from rum.ext.jishaku import Jishaku
-from rum.ext.jishaku.core import _evaluate, _strip_codeblock
+from rum.ext.jishaku.repl import AsyncCodeExecutor, Scope
+from rum.ext.jishaku.shell import ShellReader
 
 
 def _bot():
@@ -48,6 +49,8 @@ def test_extension_loads_and_unloads():
     assert cog is not None
     assert bot.get_command("jishaku") is not None
     assert bot.get_command("jsk py") is not None
+    assert bot.get_command("jsk shell") is not None
+    assert bot.get_command("jsk cat") is not None
     assert bot.get_command("jsk reload") is not None
 
     bot.unload_extension("rum.ext.jishaku")
@@ -73,16 +76,20 @@ def test_custom_allowed_ids():
 
 def test_allowed_ids_from_constructor():
     bot = _bot()
-    cog = Jishaku(bot, allowed_ids={7, 8})
+    cog = Jishaku(bot=bot, allowed_ids={7, 8})
     assert cog.allowed_ids == {7, 8}
 
 
 async def test_cog_check_allows_custom_ids():
     bot = _bot()
-    cog = Jishaku(bot, allowed_ids={42})
+    cog = Jishaku(bot=bot, allowed_ids={42})
 
     def ctx(user_id):
-        return SimpleNamespace(author=SimpleNamespace(id=user_id))
+        return SimpleNamespace(
+            author=SimpleNamespace(id=user_id),
+            bot=bot,
+            cog=cog,
+        )
 
     assert await cog.cog_check(ctx(1)) is True  # bot owner
     assert await cog.cog_check(ctx(42)) is True  # allowed ID
@@ -94,29 +101,23 @@ async def test_cog_check_allows_custom_ids():
     assert await cog.cog_check(ctx(99)) is True
 
 
-def test_strip_codeblock():
-    assert _strip_codeblock("```py\n1 + 1\n```") == "1 + 1"
-    assert _strip_codeblock("```\nprint('hi')\n```") == "print('hi')"
-    assert _strip_codeblock("1 + 1") == "1 + 1"
+async def test_repl_evaluates_code_and_keeps_scope():
+    scope = Scope()
+    results = []
+    async for result in AsyncCodeExecutor("x = 2\nx * 3", scope=scope):
+        results.append(result)
+    assert results == [6]
+
+    results = []
+    async for result in AsyncCodeExecutor("await asyncio.sleep(0)\nx + 1", scope=scope):
+        results.append(result)
+    assert results == [3]
 
 
-async def test_evaluate_expression_and_statements():
-    assert await _evaluate("1 + 1", {}) == "2"
-    assert await _evaluate("print('hi')", {}) == "hi"
-    assert await _evaluate("x = 2\nprint(x * 3)", {}) == "6"
+async def test_shell_reader_streams_output():
+    lines = []
+    with ShellReader("echo hello") as reader:
+        async for line in reader:
+            lines.append(line)
 
-
-async def test_evaluate_codeblock_and_async():
-    assert await _evaluate("```py\nlen([1, 2, 3])\n```", {}) == "3"
-
-    output = await _evaluate(
-        "import asyncio\nawait asyncio.sleep(0)\n'awaited'",
-        {},
-    )
-    assert output == "'awaited'"
-
-
-async def test_evaluate_shows_errors():
-    output = await _evaluate("1 / 0", {})
-    assert "ZeroDivisionError" in output
-    assert "_evaluate" not in output
+    assert "hello" in "\n".join(lines)

@@ -2,15 +2,17 @@
 
 #### rum.ext.jishaku
 
-Jishaku-style debug commands built into rum.
+The full Jishaku extension, built into rum.
 
-Load the extension on a `rum.ext.commands.Bot`, then use the `jishaku` (alias `jsk`) command group:
+Load the extension on a `rum.ext.commands.Bot`, then use the `jishaku`
+(alias `jsk`) command group:
 
 ``` python3
 bot.load_extension("rum.ext.jishaku")
 ```
 
-Every command is restricted to the bot owner and any custom user IDs in `bot.jishaku_allowed_ids`.
+Every command is restricted to the bot owner and any custom user IDs in
+`bot.jishaku_allowed_ids`.
 
 ## Functions
 
@@ -22,7 +24,8 @@ setup(bot) -> None
 
 Load the Jishaku cog on `bot`.
 
-Set `bot.jishaku_allowed_ids` to an iterable of user IDs to let those users run the commands too.
+Set `bot.jishaku_allowed_ids` to an iterable of user IDs to let those users
+run the commands too.
 
 ### `teardown()`
 
@@ -32,6 +35,27 @@ teardown(bot) -> None
 
 Remove the Jishaku cog from `bot`.
 
+## Classes
+
+### `Jishaku`
+
+```python
+class Jishaku(*features, bot: commands.Bot, allowed_ids: Iterable[int] | None = None) -> None
+```
+
+The Jishaku cog. It mixes in the standard features: guild, filesystem,
+invocation, shell, SQL, Python, management and root command. Voice and
+YouTube features load only when their dependencies are installed.
+
+Use `add_allowed_id(user_id)` and `remove_allowed_id(user_id)` to change the
+extra user IDs at runtime.
+
 ## Modules
 
-- [`rum.ext.jishaku.core`](core.mdx)
+- `rum.ext.jishaku.cog`: the `Jishaku` cog and `setup`/`teardown`
+- `rum.ext.jishaku.features`: the command features
+- `rum.ext.jishaku.repl`: the Python REPL engine
+- `rum.ext.jishaku.paginators`: paginator interfaces
+- `rum.ext.jishaku.shell`: the shell reader
+- `rum.ext.jishaku.flags`: configuration flags
+- `rum.ext.jishaku.meta`: version information

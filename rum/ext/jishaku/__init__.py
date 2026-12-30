@@ -1,41 +1,25 @@
 """
-rum.ext.jishaku
-~~~~~~~~~~~~~~~
+jishaku
+~~~~~~~
 
-Jishaku-style debug commands built into rum.
+A discord.py extension including useful tools for bot development and debugging.
 
-Load the extension on a :class:`rum.ext.commands.Bot`, then use the
-``jishaku`` (alias ``jsk``) command group:
+:copyright: (c) 2024 Devon (scarletcafe) R
+:license: MIT, see LICENSE for more details.
 
-.. code-block:: python3
-
-    bot.load_extension("rum.ext.jishaku")
-
-Every command is restricted to the bot owner and any custom user IDs in
-``bot.jishaku_allowed_ids``.
 """
 
-from .core import Jishaku
+from rum.ext.jishaku.cog import OPTIONAL_FEATURES, STANDARD_FEATURES, Jishaku, setup, teardown
+from rum.ext.jishaku.features.baseclass import Feature
+from rum.ext.jishaku.flags import Flags
+from rum.ext.jishaku.meta import *
 
 __all__ = (
-    "Jishaku",
-    "setup",
-    "teardown",
+    'OPTIONAL_FEATURES',
+    'STANDARD_FEATURES',
+    'Feature',
+    'Flags',
+    'Jishaku',
+    'setup',
+    'teardown',
 )
-
-
-def setup(bot) -> None:
-    """Load the Jishaku cog on ``bot``.
-
-    Set ``bot.jishaku_allowed_ids`` to an iterable of user IDs to let those
-    users run the commands too.
-    """
-    allowed = getattr(bot, "jishaku_allowed_ids", None)
-    bot.add_cog(Jishaku(bot, allowed_ids=allowed))
-
-
-def teardown(bot) -> None:
-    """Remove the Jishaku cog from ``bot``."""
-    cog = bot.get_cog(Jishaku.__name__)
-    if cog is not None:
-        bot.remove_cog(cog.qualified_name)

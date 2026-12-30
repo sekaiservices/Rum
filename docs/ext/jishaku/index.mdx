@@ -1,7 +1,8 @@
 # rum.ext.jishaku
 
-`rum.ext.jishaku` is a built-in set of Jishaku-style debug commands. All commands
-are restricted to the bot owner.
+`rum.ext.jishaku` is the full Jishaku extension built into rum. It ports the
+[original Jishaku](https://github.com/Gorialis/jishaku) code and adapts it for
+rum. Use it to inspect, debug and manage a bot while it runs.
 
 ## Setup
 
@@ -20,6 +21,9 @@ bot.load_extension("rum.ext.jishaku")
 bot.run("TOKEN")
 ```
 
+Jishaku uses message commands. Turn on the **Message Content Intent** in the
+Discord Developer Portal, or the bot will not see the commands.
+
 ## Custom user IDs
 
 By default only the bot owners can use the commands. To let other users use
@@ -36,7 +40,7 @@ You can also pass IDs to the cog directly, or change them at runtime:
 ```python
 from rum.ext.jishaku import Jishaku
 
-cog = Jishaku(bot, allowed_ids={234567890})
+cog = Jishaku(bot=bot, allowed_ids={234567890})
 bot.add_cog(cog)
 
 cog.add_allowed_id(345678901)     # allow another user
@@ -45,39 +49,106 @@ cog.remove_allowed_id(234567890)  # stop allowing a user
 
 ## Commands
 
-The commands live under the `jishaku` group with the alias `jsk`.
+The commands live under the `jishaku` group with the alias `jsk`. Run `jsk`
+with no subcommand to show a status brief.
+
+### Python and inspection
 
 | Command | What it does |
 | --- | --- |
-| `jsk` | Show the list of subcommands |
-| `jsk py <code>` | Run Python code and show the output. Aliases: `python`, `eval` |
-| `jsk py_inspect <expression>` | Show the type, value, signature and source of an object. Alias: `inspect` |
-| `jsk shell <command>` | Run a shell command. Aliases: `sh`, `bash` |
-| `jsk load <extension> [...]` | Load extensions |
-| `jsk unload <extension> [...]` | Unload extensions |
-| `jsk reload <extension> [...]` | Reload extensions |
-| `jsk extensions` | List the loaded extensions. Alias: `ext` |
-| `jsk debug` | Show versions, uptime, latency, guild count and memory |
-| `jsk latency` | Show the gateway latency and the round-trip time. Alias: `ping` |
-| `jsk tasks` | List the running asyncio tasks |
-| `jsk cat <name>` | Show the source of a command, cog, or file |
-| `jsk shutdown` | Log the bot out and stop it. Aliases: `logout`, `close` |
+| `jsk py <code>` | Run Python code. Supports top-level `await`, variable retention and markdown code blocks. Alias: `python` |
+| `jsk py_inspect <code>` | Run Python code and show inspect details (type, signature, source). Aliases: `pyi`, `python_inspect` |
+| `jsk ast <code>` | Show the Python AST |
+| `jsk dis <code>` | Show Python bytecode. Alias: `disassemble` |
+| `jsk specialist <code>` | Evaluate Python code with extra `_` variables and builtins |
 
-`jsk py` accepts a surrounding markdown code block, top-level `await`, and
-has `bot`, `ctx`, `discord`, `rum` and `commands` ready to use:
+Inside `jsk py`, these names are ready to use: `bot`, `ctx`, `author`,
+`channel`, `guild`, `message`, `msg`, `me`, `find`, `get`, `discord`, `rum`,
+`commands`, `http_get_bytes`, `http_get_json`, `http_post_bytes` and
+`http_post_json`. Results are kept between calls until you run
+`jsk retain off`.
 
 ```python
-@bot.command()
-async def ping(ctx):
-    pass
-
-# !jsk py await ctx.send("hi")
 # !jsk py
 # ```
 # print(len(bot.guilds))
 # ```
 ```
 
+### Shell and files
+
+| Command | What it does |
+| --- | --- |
+| `jsk shell <command>` | Run a shell command, stream its output and accept stdin from a button. Aliases: `bash`, `sh`, `ps`, `cmd`, `terminal` |
+| `jsk git ...` | Shortcut for `jsk shell git ...` |
+| `jsk pip ...` | Shortcut for `jsk shell pip ...` |
+| `jsk cat <path>` | Show a file with syntax highlighting. Add `#L12` or `#L12-14` for lines |
+| `jsk curl <url>` | Download and show a text file from the internet |
+
+`jsk shell` uses the system shell from `$SHELL`, or `/bin/bash`. Use the
+**Send stdin** button while the command runs. Use the close button to stop it.
+
+### Extensions and bot management
+
+| Command | What it does |
+| --- | --- |
+| `jsk load <extension> [...]` | Load or reload extensions. Alias: `reload`. Supports globs and braces |
+| `jsk unload <extension> [...]` | Unload extensions |
+| `jsk shutdown` | Log the bot out. Alias: `logout` |
+| `jsk invite [permissions]` | Show the bot invite URL |
+| `jsk rtt` | Show the Discord API round-trip time. Alias: `ping` |
+| `jsk sync [guild]` | Sync global or guild slash commands |
+| `jsk debug <command>` | Run a command and show its timing and errors. Alias: `dbg` |
+| `jsk tasks` | List running Jishaku tasks |
+| `jsk cancel <index>` | Cancel a running Jishaku task |
+| `jsk hide` / `jsk show` | Hide or show Jishaku in the help command |
+| `jsk source <command>` | Show the source of a command. Alias: `src` |
+| `jsk override <user> <command>` | Run a command as another user or in another channel, with optional check bypass. Aliases: `exec`, `execute` |
+| `jsk rerun <message> <command>` | Re-run a command from a replied message. Aliases: `rr`, `re` |
+| `jsk repeat <count> <command>` | Run a command multiple times |
+| `jsk permtrace <target>` | Show where permissions come from |
+
+### SQL and voice
+
+These commands need extra packages or dependencies.
+
+| Command | What it does |
+| --- | --- |
+| `jsk sql ...` | Run SQL queries (`schema`, `fetch`, `fetchrow`, `execute`, `select`). Needs `aiosqlite`, `asyncpg` or `aiomysql` |
+| `jsk voice ...` | Voice controls (`join`, `disconnect`, `stop`, `pause`, `resume`, `volume`, `play`). Needs the `voice` extra: `pip install rum[voice]` |
+| `jsk youtube_dl <url>` | Play audio from a URL. Needs `yt-dlp` (command: `youtube_dl`, `ytdl`, `yt`) |
+
+## Settings and flags
+
+`Jishaku` reads these environment variables:
+
+| Variable | What it does |
+| --- | --- |
+| `JISHAKU_NO_DM_TRACEBACK` | Send tracebacks to the channel instead of DMs |
+| `JISHAKU_ALWAYS_DM_TRACEBACK` | Always send tracebacks in DMs |
+| `JISHAKU_HIDE` | Hide Jishaku from the help command by default |
+| `JISHAKU_NO_UNDERSCORE` | Remove leading underscores from REPL variables |
+| `JISHAKU_RETAIN` | Keep REPL variables between calls by default |
+| `JISHAKU_FORCE_PAGINATOR` | Always use the paginator instead of uploading files |
+| `JISHAKU_USE_ANSI_ALWAYS` | Always keep ANSI colors in output |
+| `JISHAKU_USE_ANSI_NEVER` | Always remove ANSI colors from output |
+
+You can also set them in Python before you load the cog:
+
+```python
+from rum.ext.jishaku import Flags
+
+Flags.HIDE = True
+Flags.NO_DM_TRACEBACK = True
+Flags.FORCE_PAGINATOR = True
+```
+
+## Safety
+
+Jishaku can run Python and shell commands as the user that runs the bot.
+Keep it limited to the bot owners and trusted user IDs. Do not share these
+IDs with other people.
+
 ## API reference
 
-- [rum.ext.jishaku API](../../api/rum/ext/jishaku/core.mdx)
+- [rum.ext.jishaku API](../../api/rum/ext/jishaku/index.mdx)
